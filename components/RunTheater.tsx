@@ -87,17 +87,17 @@ export default function RunTheater() {
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center p-6">
-      <div aria-hidden className="fade-in absolute inset-0 bg-vault/50 backdrop-blur-[3px]" onClick={() => closable && setOpen(false)} />
+      <div aria-hidden className="fade-in absolute inset-0 bg-ink/30 backdrop-blur-[2px]" onClick={() => closable && setOpen(false)} />
       <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="rise relative w-full max-w-[660px] overflow-hidden rounded-2xl bg-card shadow-[0_40px_120px_-20px_rgba(13,22,37,.55)]">
-        <div className="grain relative overflow-hidden bg-vault px-7 py-6 text-white">
-          {!closable && <div aria-hidden className="scanline absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-signal to-transparent" />}
+        <div className="relative overflow-hidden border-b border-line px-7 py-6">
+          {!closable && <div aria-hidden className="scanline absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />}
           <div className="flex items-center gap-3">
-            <span className={cn("grid h-10 w-10 place-items-center rounded-full bg-vault-2", !closable && "pulse-ring")}><Logo size={26} dark /></span>
+            <span className={cn("grid h-10 w-10 place-items-center rounded-full bg-paper", !closable && "pulse-ring")}><Logo size={26} /></span>
             <div className="flex-1">
-              <div className="text-meta text-white/50">{context ?? "Agent run"}</div>
+              <div className="text-meta text-muted">{context ?? "Agent run"}</div>
               <h2 id={titleId} aria-live="polite" className="display text-[24px] leading-tight">{error ? "The run hit a problem" : done ? "Run complete" : "Clockwork is working…"}</h2>
             </div>
-            {closable && <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="rounded-md p-1.5 text-white/60 hover:bg-white/10 hover:text-white"><X size={18} /></button>}
+            {closable && <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="rounded-md p-1.5 text-muted hover:bg-black/5 hover:text-ink"><X size={18} /></button>}
           </div>
         </div>
 

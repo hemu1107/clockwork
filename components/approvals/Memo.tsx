@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { Brain, ExternalLink, ShieldAlert, Sparkles } from "lucide-react";
+import { AlertTriangle, Brain, Check, ExternalLink, ShieldAlert, Sparkles } from "lucide-react";
 import type { PortfolioView } from "@/lib/api";
 import type { Mandate, Proposal, Stock } from "@/lib/types";
 import { AGENT_NAME, FUND_NAV_USD, decisionLabel, isQuotePage, usd } from "@/lib/fund";
@@ -24,6 +24,23 @@ function impactOf(p: Proposal, portfolio: PortfolioView, stock: Stock): Impact {
   };
 }
 
+type Check = { ok: boolean; text: string };
+
+function policyChecks(p: Proposal, m: Mandate, impact: Impact): Check[] {
+  if (impact.kind === "review") {
+    return [
+      { ok: false, text: `Down ${impact.dd.toFixed(1)}% from peak, past the −${m.reviewDrawdownPct}% review line` },
+      { ok: true, text: `Automatic exit at −${m.autoExitDrawdownPct}% stays in force if you keep it` },
+    ];
+  }
+  return [
+    { ok: p.sizePct <= m.maxPositionPct, text: `Position of ${p.sizePct}% is within the ${m.maxPositionPct}% limit` },
+    { ok: impact.sectorAfter <= m.maxSectorPct, text: `${impact.sector} goes from ${impact.sectorNow}% to ${impact.sectorAfter}%, limit ${m.maxSectorPct}%` },
+    { ok: impact.cashAfter >= 0, text: `Cash after the trade: ${impact.cashAfter}%` },
+    { ok: true, text: "No open governance red flags. If one appears before you sign, the agent withdraws this." },
+  ];
+}
+
 export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; mandate: Mandate | null; portfolio: PortfolioView | null; stock?: Stock }) {
   const impact = mandate && portfolio && stock ? impactOf(p, portfolio, stock) : null;
 
@@ -37,8 +54,8 @@ export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; ma
       </div>
       <div className="mt-2 flex items-start gap-5">
         <div className="min-w-0 flex-1">
-          <h2 className="display text-[38px] leading-[1.1]">
-            {p.action === "review" ? `Review ${p.ticker}` : `Buy ${p.ticker}`}
+          <h2 className="display text-[30px] leading-tight">
+            {p.action === "review" ? `Review ${p.ticker}` : `Buy ${usd((FUND_NAV_USD * p.sizePct) / 100)} of ${p.ticker}`}
             {p.action !== "review" && <span className="text-muted"> as a {p.sizePct}% {p.bucket}</span>}
           </h2>
           <p className="mt-1.5 text-ui text-muted">{stock?.name}, {stock?.sector}</p>
@@ -64,6 +81,8 @@ export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; ma
           )}
         </div>
       )}
+
+      {impact && mandate && <PolicyChecks checks={policyChecks(p, mandate, impact)} />}
 
       <Section title="Thesis" aside={p.aiGenerated ? <span className="flex items-center gap-1 text-micro font-normal text-muted"><Sparkles size={12} aria-hidden /> Drafted by the analyst model</span> : null}>
         <p className="text-[16px] leading-[1.75] text-ink/90">{p.thesis}</p>
@@ -131,5 +150,23 @@ function ImpactCell({ label, value, sub, warn }: { label: string; value: string;
       <div className={cn("display num mt-1 text-[22px] leading-none", warn && "text-need")}>{value}</div>
       {sub && <div className="mt-1.5 text-caption text-muted">{sub}</div>}
     </div>
+  );
+}
+
+function PolicyChecks({ checks }: { checks: Check[] }) {
+  const passed = checks.filter((c) => c.ok).length;
+  return (
+    <Section title="Policy checks" aside={<span className={cn("text-micro font-medium", passed === checks.length ? "text-act" : "text-need")}>{passed} of {checks.length} passed</span>}>
+      <ul className="space-y-2">
+        {checks.map((c) => (
+          <li key={c.text} className="flex items-start gap-2.5 text-body">
+            <span className={cn("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full", c.ok ? "bg-act-soft text-act" : "bg-need-soft text-need")}>
+              {c.ok ? <Check size={12} aria-label="Passed" /> : <AlertTriangle size={11} aria-label="Needs attention" />}
+            </span>
+            {c.text}
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

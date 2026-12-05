@@ -75,7 +75,7 @@ export default function Story() {
           <div className="rise mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-meta text-white/60">
             <span className="h-1.5 w-1.5 rounded-full bg-brass" /> An AI analyst and risk officer for small funds
           </div>
-          <h1 className="display rise text-[56px] leading-[0.98] text-white md:text-[84px]">Signing limits for AI&nbsp;agents.</h1>
+          <h1 className="serif rise text-[56px] leading-[0.98] text-white md:text-[84px]">Signing limits for AI&nbsp;agents.</h1>
           <p className="rise delay-2 mt-7 text-[19px] leading-[1.55] text-white/65 md:text-[20px]">
             Clockwork cuts risk on its own, and it never adds risk without your name on it. Every decision carries a rule, a source and an owner.
           </p>
@@ -91,7 +91,7 @@ export default function Story() {
       <section id="why" className="border-t border-line bg-card">
         <div className="mx-auto max-w-[1160px] px-6 py-24 md:px-8 md:py-28">
           <blockquote className="max-w-[880px]">
-            <p className="display italic text-[40px] leading-[1.15] text-ink md:text-[56px]">&ldquo;Nobody wants to lose a large sum and have no one to blame.&rdquo;</p>
+            <p className="serif italic text-[40px] leading-[1.15] text-ink md:text-[56px]">&ldquo;Nobody wants to lose a large sum and have no one to blame.&rdquo;</p>
             <footer className="mt-5 text-lead text-muted">A friend in finance, on why agents still don&apos;t manage money.</footer>
           </blockquote>
           <div className="mt-20 grid gap-x-12 gap-y-10 md:grid-cols-3">
@@ -107,7 +107,7 @@ export default function Story() {
 
       <section className="border-t border-line">
         <div className="mx-auto max-w-[1160px] px-6 py-24 md:px-8 md:py-28">
-          <h2 className="display max-w-[860px] text-[40px] leading-[1.08] md:text-[52px]">We give junior analysts signing limits. Clockwork gives them to an agent.</h2>
+          <h2 className="serif max-w-[860px] text-[40px] leading-[1.08] md:text-[52px]">We give junior analysts signing limits. Clockwork gives them to an agent.</h2>
           <div className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
             {AUTHORITY.map((a) => (
               <div key={a.title} className="bg-card p-8">
@@ -123,7 +123,7 @@ export default function Story() {
       <section className="border-t border-line bg-card">
         <div className="mx-auto grid max-w-[1160px] gap-14 px-6 py-24 md:px-8 md:py-28 lg:grid-cols-[360px_1fr]">
           <div>
-            <h2 className="display text-[38px] leading-tight">What happens when it runs</h2>
+            <h2 className="serif text-[38px] leading-tight">What happens when it runs</h2>
             <p className="mt-4 text-[16px] leading-relaxed text-ink/65">Six steps, every time, in the same order. You can watch each one in the app.</p>
           </div>
           <ol className="relative ml-3 border-l border-line">
@@ -140,7 +140,7 @@ export default function Story() {
 
       <section className="border-t border-line">
         <div className="mx-auto max-w-[1160px] px-6 py-24 md:px-8">
-          <h2 className="display text-[32px]">Built on</h2>
+          <h2 className="serif text-[32px]">Built on</h2>
           <dl className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["MongoDB Atlas", "Policy, portfolio, proposals and the full audit trail."],
@@ -160,7 +160,7 @@ export default function Story() {
 
       <section className="grain bg-vault text-white">
         <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-8 px-6 py-20 md:px-8">
-          <p className="display max-w-[640px] text-[36px] leading-[1.12] md:text-[44px]">Bold enough to act. Safe enough to trust.</p>
+          <p className="serif max-w-[640px] text-[36px] leading-[1.12] md:text-[44px]">Bold enough to act. Safe enough to trust.</p>
           <Link href="/" className="inline-flex h-12 items-center rounded-lg bg-white px-6 text-lead font-medium text-vault transition hover:bg-white/90">Open the desk</Link>
         </div>
       </section>
