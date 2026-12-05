@@ -1,4 +1,5 @@
 "use client";
+import { decisionLabel } from "@/lib/fund";
 import { ago } from "@/lib/hooks/useLive";
 import type { Proposal } from "@/lib/types";
 import { cn } from "../ui";
@@ -24,7 +25,7 @@ export default function ProposalList({ items, selectedId, emptyText, onSelect }:
               <p className="mt-1 line-clamp-2 text-meta text-muted">{p.thesis}</p>
               {p.status !== "pending" && (
                 <p className={cn("mt-1.5 text-caption font-medium", p.status === "approved" ? "text-act" : "text-block")}>
-                  {p.status === "approved" ? "Approved" : "Rejected"} by {p.decidedBy}
+                  {decisionLabel(p.status, p.decidedBy)}
                 </p>
               )}
             </button>

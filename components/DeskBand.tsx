@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { PortfolioView } from "@/lib/api";
+import { FUND_NAV_USD, usd } from "@/lib/fund";
 import type { LedgerEntry, Mandate } from "@/lib/types";
 import CountUp from "./CountUp";
 import { cn } from "./ui";
@@ -25,7 +26,7 @@ function meters(m: Mandate, p: PortfolioView): Meter[] {
     { label: "Largest position", detail: largest?.ticker ?? "", value: largest?.weightPct ?? 0, limit: m.maxPositionPct },
     { label: "Largest sector", detail: topSector, value: topSectorPct, limit: m.maxSectorPct },
     { label: "Deepest drawdown", detail: deepest ? `${deepest.ticker}, review at −${m.reviewDrawdownPct}%` : "", value: deepest?.drawdownPct ?? 0, limit: m.reviewDrawdownPct, neg: true },
-    { label: "Capital invested", detail: `${p.holdings.length} positions, ${p.cashPct}% cash`, value: Math.round(100 - p.cashPct), limit: 100, plain: true },
+    { label: "Capital invested", detail: `${usd((FUND_NAV_USD * (100 - p.cashPct)) / 100)} in ${p.holdings.length} positions`, value: Math.round(100 - p.cashPct), limit: 100, plain: true },
   ];
 }
 

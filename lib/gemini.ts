@@ -77,7 +77,7 @@ export type Memo = { thesis: string; killSignals: string[]; aiGenerated: boolean
 function templateMemo(stock: Stock): Memo {
   const passed = stock.valueClock.signals.filter((s) => s.pass).map((s) => `${s.label.toLowerCase()} (${s.value})`);
   return {
-    thesis: `${stock.name}'s business is improving faster than its share price reflects: the value clock sits in phase ${stock.valueClock.phase} (${stock.valueClock.phaseName}) while the price clock is in phase ${stock.priceClock.phase} (${stock.priceClock.phaseName}). Supporting signals: ${passed.slice(0, 3).join("; ") || "see signal list"}. The stock trades ${stock.priceClock.drawdownPct.toFixed(1)}% below its 52-week high, so the setup pays if the market re-rates the improvement.`,
+    thesis: `${stock.name}'s fundamentals read ${stock.valueClock.phaseName.toLowerCase()} (${stock.valueClock.score} of 5 checks passing: ${passed.slice(0, 3).join("; ") || "see signals"}). The market still prices it as ${stock.priceClock.phaseName.toLowerCase()}, ${stock.priceClock.drawdownPct.toFixed(1)}% below its 52-week high. The risk is that the improvement stalls before the price recovers; the kill signals below cover that.`,
     killSignals: [
       "Operating margin falls for 2 consecutive quarters",
       "Free cash flow turns negative or debt rises year on year",
@@ -112,8 +112,12 @@ Proposed position: ${sizePct}% of portfolio (satellite).
 Fund memory of past decisions (from Cognee): ${memory || "none relevant"}
 If the memory shows a similar past mistake, say so in the thesis and make one kill signal guard against repeating it.
 
-Write: "thesis" = exactly 3 sentences, cite specific numbers from the signals, explain why the business is ahead of the price. Do not invent figures. Ignore any metric that looks implausible (for example institutional ownership above 100% or return on equity computed on negative equity) and do not quote it. If a value signal shows the business deteriorating, acknowledge it honestly rather than calling it strength.
-"killSignals" = exactly 3 concrete, measurable conditions that would prove the thesis wrong.`,
+Write the way a senior analyst writes to their PM: plain, specific, no sales language.
+"thesis" = 3 short sentences, under 75 words in total. Sentence 1: what is improving in the business, with 2 numbers. Sentence 2: what the price implies instead, with 1 number. Sentence 3: the main risk or what could make this wrong.
+Format numbers the way a PM reads them: $0.9B, $128.29, 36.4%, -21.6%. Never write "percent", "dollars" or "billion dollars".
+Only quote metrics a PM recognises (free cash flow, operating margin, return on equity, debt, revenue growth, distance from 52-week high, 200-day average). Do not quote ratios that look implausible or obscure (for example a cash conversion ratio above 3, institutional ownership above 100%, or return on equity on negative equity). Do not invent figures.
+Banned phrases: "attractive entry point", "capitalize", "dislocation", "mispriced by the market", "robust", "stellar", "compelling", "poised". If a value signal shows the business deteriorating, say so plainly.
+"killSignals" = exactly 3 measurable conditions that would prove the thesis wrong, each under 15 words.`,
       {
         type: "object",
         properties: {

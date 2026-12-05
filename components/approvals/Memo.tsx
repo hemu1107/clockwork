@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Brain, ExternalLink, ShieldAlert, Sparkles } from "lucide-react";
 import type { PortfolioView } from "@/lib/api";
 import type { Mandate, Proposal, Stock } from "@/lib/types";
+import { AGENT_NAME, FUND_NAV_USD, decisionLabel, isQuotePage, usd } from "@/lib/fund";
 import ClockDial from "../ClockDial";
 import { cn, fmtTime } from "../ui";
 import SignBlock from "./SignBlock";
@@ -26,6 +27,7 @@ function impactOf(p: Proposal, portfolio: PortfolioView, stock: Stock): Impact {
 export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; mandate: Mandate | null; portfolio: PortfolioView | null; stock?: Stock }) {
   const impact = mandate && portfolio && stock ? impactOf(p, portfolio, stock) : null;
 
+  const articles = p.sources.filter((s) => !isQuotePage(s.url, s.title));
   const date = new Date(p.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
   return (
@@ -48,7 +50,8 @@ export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; ma
         <div className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
           {impact.kind === "buy" ? (
             <>
-              <ImpactCell label="Position size" value={`${p.sizePct}%`} sub={`limit ${mandate.maxPositionPct}%`} />
+              <ImpactCell label="Position size" value={usd((FUND_NAV_USD * p.sizePct) / 100)}
+                sub={`${p.sizePct}% of fund (limit ${mandate.maxPositionPct}%)${stock ? `, about ${Math.floor((FUND_NAV_USD * p.sizePct) / 100 / stock.price).toLocaleString("en-US")} shares at $${stock.price.toFixed(2)}` : ""}`} />
               <ImpactCell label={`${impact.sector} exposure`} value={`${impact.sectorNow}% → ${impact.sectorAfter}%`} sub={`limit ${mandate.maxSectorPct}%`} warn={impact.sectorAfter > mandate.maxSectorPct * 0.9} />
               <ImpactCell label="Cash" value={`${impact.cashNow}% → ${impact.cashAfter}%`} sub="after execution" />
             </>
@@ -82,23 +85,25 @@ export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; ma
         </ol>
       </Section>
 
-      {p.sources.length > 0 && (
-        <Section title="Sources">
+      <Section title="Sources">
+        {articles.length === 0 ? (
+          <p className="text-sm text-muted">No news articles cited. The thesis rests on the company&apos;s reported fundamentals.</p>
+        ) : (
           <ul className="space-y-1.5">
-            {p.sources.map((s) => (
+            {articles.map((s) => (
               <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-start gap-1 text-sm text-accent hover:underline">{s.title} <ExternalLink size={12} aria-hidden className="mt-1 shrink-0" /></a></li>
             ))}
           </ul>
-        </Section>
-      )}
+        )}
+      </Section>
 
       {p.status === "pending" && mandate
         ? <SignBlock p={p} mandate={mandate} />
         : (
           <div className={cn("mt-10 rounded-lg border p-5", p.status === "approved" ? "border-act/20 bg-act-soft" : "border-block/20 bg-block-soft")}>
-            <div className={cn("text-sm font-semibold", p.status === "approved" ? "text-act" : "text-block")}>{p.status === "approved" ? "Approved" : "Rejected"}</div>
+            <div className={cn("text-sm font-semibold", p.status === "approved" ? "text-act" : "text-block")}>{decisionLabel(p.status, p.decidedBy)}</div>
             <div className="mt-1 text-sm">
-              <span className="sign text-xl">{p.decidedBy}</span>
+              {p.decidedBy !== AGENT_NAME && <span className="sign text-xl">{p.decidedBy}</span>}
               <span className="num ml-3 text-xs text-muted">{p.decidedAt && fmtTime(p.decidedAt)}</span>
             </div>
             {p.reason && <p className="mt-2 text-sm text-ink/80">{p.reason}</p>}

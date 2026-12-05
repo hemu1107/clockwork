@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { ago, useLive } from "@/lib/hooks/useLive";
 import { Button, errMessage } from "./ui";
 import StressTest from "./StressTest";
+import { FUND_NAV_USD, usd } from "@/lib/fund";
 import { runAgent } from "@/lib/run";
 
 const TITLES: Record<string, string> = {
@@ -47,7 +48,7 @@ export default function Topbar() {
       <span aria-hidden className="hidden text-body-sm text-line md:inline">/</span>
       <h1 className="whitespace-nowrap text-ui font-semibold">{title}</h1>
       <span className="ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-paper px-2.5 py-0.5 text-caption text-muted sm:inline-flex">
-        <span className="h-1.5 w-1.5 rounded-full bg-brass" /> Paper trading
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brass" /> Paper fund, {usd(FUND_NAV_USD)}
       </span>
 
       <div className="ml-auto flex items-center gap-2.5">
