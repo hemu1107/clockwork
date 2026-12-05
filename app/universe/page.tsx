@@ -1,11 +1,12 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, LayoutGrid, List, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Grid3x3, LayoutGrid, List, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLive } from "@/lib/hooks/useLive";
 import { PHASE_NAMES, type Phase, type Stock } from "@/lib/types";
 import ClockDial, { DialLegend } from "@/components/ClockDial";
 import StockCard, { GapBadge } from "@/components/StockCard";
+import ClockMap from "@/components/ClockMap";
 import StockSheet from "@/components/StockSheet";
 import { ErrorState, Spinner, cn } from "@/components/ui";
 
@@ -20,7 +21,7 @@ export default function Universe() {
   const held = useMemo(() => new Set(portfolio?.holdings.map((h) => h.ticker)), [portfolio]);
   const [filter, setFilter] = useState<Filter>("all");
   const [q, setQ] = useState("");
-  const [view, setView] = useState<"table" | "grid">("table");
+  const [view, setView] = useState<"map" | "table" | "grid">("map");
   const [sort, setSort] = useState<{ k: SortKey; dir: 1 | -1 }>({ k: "gap", dir: -1 });
   const [open, setOpen] = useState<string | null>(null);
 
@@ -81,10 +82,10 @@ export default function Universe() {
           ))}
         </div>
         <div role="group" aria-label="Layout" className="ml-auto flex rounded-md border border-line bg-card p-0.5">
-          {(["table", "grid"] as const).map((v) => (
-            <button key={v} type="button" onClick={() => setView(v)} aria-label={v === "table" ? "Table view" : "Grid view"} aria-pressed={view === v}
+          {(["map", "table", "grid"] as const).map((v) => (
+            <button key={v} type="button" onClick={() => setView(v)} aria-label={v === "map" ? "Clock map view" : v === "table" ? "Table view" : "Grid view"} aria-pressed={view === v}
               className={cn("rounded px-2 py-1", view === v ? "bg-paper text-ink" : "text-muted hover:text-ink")}>
-              {v === "table" ? <List size={15} /> : <LayoutGrid size={15} />}
+              {v === "map" ? <Grid3x3 size={15} /> : v === "table" ? <List size={15} /> : <LayoutGrid size={15} />}
             </button>
           ))}
         </div>
@@ -92,6 +93,10 @@ export default function Universe() {
 
       {!stocks ? (
         error ? <ErrorState message={error} onRetry={reload} /> : <Spinner />
+      ) : view === "map" ? (
+        <div className="elev rounded-2xl border border-line bg-card p-6">
+          <ClockMap stocks={rows} held={held} onPick={setOpen} />
+        </div>
       ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {rows.map((s) => <StockCard key={s.ticker} s={s} held={held.has(s.ticker)} onClick={() => setOpen(s.ticker)} />)}

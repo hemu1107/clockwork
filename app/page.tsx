@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { FUND_NAV_USD, usd } from "@/lib/fund";
 import { ago, useLive } from "@/lib/hooks/useLive";
 import type { LedgerEntry } from "@/lib/types";
-import ClockDial from "@/components/ClockDial";
+import ClockMap from "@/components/ClockMap";
 import CountUp from "@/components/CountUp";
 import { HeadroomMeter, headroomMeters } from "@/components/Headroom";
 import StockSheet from "@/components/StockSheet";
@@ -32,10 +32,6 @@ export default function Overview() {
   const awaitingUsd = pending.filter((p) => p.action !== "review").reduce((a, p) => a + (FUND_NAV_USD * p.sizePct) / 100, 0);
   const held = new Set(portfolio.data?.holdings.map((h) => h.ticker));
   const priceOf = (t: string) => stocks.data?.find((s) => s.ticker === t)?.price;
-  const opportunities = (stocks.data ?? [])
-    .filter((s) => s.gap === "value_ahead" && !held.has(s.ticker))
-    .sort((a, b) => b.valueClock.phase - b.priceClock.phase - (a.valueClock.phase - a.priceClock.phase))
-    .slice(0, 5);
 
   return (
     <div className="stagger mx-auto max-w-[1200px] space-y-6">
@@ -107,7 +103,13 @@ export default function Overview() {
         }}
       </Loadable>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <Card className="overflow-hidden">
+          <PanelHead title="Clock map" href="/universe" link="Universe" />
+          <div className="p-5">
+            {stocks.data ? <ClockMap compact stocks={stocks.data} held={held} onPick={setOpen} /> : <div className="h-64" />}
+          </div>
+        </Card>
         <Card className="overflow-hidden">
           <PanelHead title="Agent activity" href="/audit" link="Audit trail" />
           {ledger.data?.length === 0 && <div className="p-5"><Empty title="No activity yet" sub="Click Run agent to start." /></div>}
@@ -123,24 +125,6 @@ export default function Overview() {
           </ul>
         </Card>
 
-        <Card className="overflow-hidden">
-          <PanelHead title="Business ahead of price" href="/universe" link="Universe" />
-          <ul className="divide-y divide-line">
-            {opportunities.map((s) => (
-              <li key={s.ticker}>
-                <button type="button" onClick={() => setOpen(s.ticker)} className="flex w-full items-center gap-4 px-6 py-3 text-left transition hover:bg-paper">
-                  <ClockDial value={s.valueClock.phase} price={s.priceClock.phase} size="xs" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-2"><span className="num font-medium">{s.ticker}</span><span className="truncate text-small text-muted">{s.name}</span></div>
-                    <p className="text-xs text-muted">Business {s.valueClock.phaseName.toLowerCase()}, market {s.priceClock.phaseName.toLowerCase()}</p>
-                  </div>
-                  <span className="num text-small text-muted">−{s.priceClock.drawdownPct.toFixed(1)}%</span>
-                </button>
-              </li>
-            ))}
-            {stocks.data && opportunities.length === 0 && <li className="px-6 py-6 text-sm text-muted">No names where the business is ahead of the price right now.</li>}
-          </ul>
-        </Card>
       </div>
 
       <StockSheet ticker={open} onClose={() => setOpen(null)} />
