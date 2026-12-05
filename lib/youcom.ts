@@ -22,11 +22,14 @@ export async function fetchNews(ticker: string, company: string): Promise<RawNew
   const items = [...(json?.results?.news ?? []), ...(json?.results?.web ?? [])] as Record<string, unknown>[];
 
   const seen = new Set<string>();
+  const titleKey = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 80);
   const out: RawNews[] = [];
   for (const r of items) {
     const url = String(r.url ?? "");
-    if (!url || seen.has(url)) continue;
+    const tk = titleKey(String(r.title ?? url));
+    if (!url || seen.has(url) || seen.has(tk)) continue;
     seen.add(url);
+    seen.add(tk);
     let source = "";
     try {
       source = new URL(url).hostname.replace(/^www\./, "");

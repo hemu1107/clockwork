@@ -7,7 +7,7 @@ import type { LedgerEntry, Tier } from "@/lib/types";
 import { Button, TierBadge, cn } from "@/components/ui";
 
 const label = (e: LedgerEntry) =>
-  e.tier === "act" ? "Agent acted" : e.tier === "block" ? "Blocked" : e.approvedBy ? "Signed" : "Proposed";
+  e.tier === "act" ? "Agent acted" : e.tier === "block" ? "Blocked" : e.tier === "sign" ? "Signed" : "Proposed";
 
 function toCsv(rows: LedgerEntry[]) {
   const esc = (v: string) => `"${(v ?? "").replace(/"/g, '""')}"`;
@@ -53,7 +53,7 @@ export default function AuditPage() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ticker, rule or person"
             className="h-8 w-64 rounded-md border border-line bg-card pl-8 pr-3 text-[13px] outline-none focus:border-accent" />
         </div>
-        {([["all", "All", rows?.length ?? 0], ["act", "Agent acted", count("act")], ["propose", "Proposed / signed", count("propose")], ["block", "Blocked", count("block")]] as const).map(([k, l, n]) => (
+        {([["all", "All", rows?.length ?? 0], ["act", "Agent acted", count("act")], ["propose", "Proposed", count("propose")], ["sign", "Signed", count("sign")], ["block", "Blocked", count("block")]] as const).map(([k, l, n]) => (
           <button key={k} onClick={() => setFilter(k)}
             className={cn("rounded-md border px-2.5 py-1 text-[12.5px]", filter === k ? "border-ink bg-ink text-white" : "border-line bg-card text-ink/75 hover:bg-paper")}>
             {l}<span className={cn("num ml-1.5", filter === k ? "text-white/70" : "text-muted")}>{n}</span>
@@ -79,7 +79,7 @@ export default function AuditPage() {
                   <td className="num px-4 py-2.5 font-medium">{e.ticker}</td>
                   <td className="whitespace-nowrap px-4 py-2.5">{e.action}</td>
                   <td className="max-w-[420px] truncate px-4 py-2.5 text-ink/75" title={e.rule}>{e.rule}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5">{e.approvedBy || e.owner}{e.tier === "act" && <span className="text-muted"> · pre-approved</span>}{e.tier === "propose" && !e.approvedBy && <span className="text-muted"> · to sign</span>}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{e.approvedBy || e.owner}{e.tier === "act" && <span className="text-muted"> · pre-approved</span>}{e.tier === "propose" && <span className="text-muted"> · to sign</span>}{e.tier === "sign" && <span className="text-muted"> · signed</span>}</td>
                 </tr>
                 {open === e.id && (
                   <tr className="border-b border-line bg-paper/50">

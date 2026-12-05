@@ -145,7 +145,11 @@ export async function scan(): Promise<ScanResult> {
       `What past Clockwork decisions, outcomes or mistakes are relevant to buying ${s.name} (${s.ticker}, ${s.sector})? Include other ${s.sector} stocks bought when value was ahead of price, and any that were exited on drawdown or blocked.`,
     );
     const memo = await writeMemo(s, DEFAULT_SIZE_PCT, memory);
-    const sources = (s.news || []).filter((n) => n.label !== "noise").slice(0, 3).map((n) => ({ title: n.title, url: n.url }));
+    const sources = (s.news || [])
+      .filter((n) => n.label !== "red_flag" && n.url.startsWith("http"))
+      .sort((a, b) => Number(b.label === "catalyst") - Number(a.label === "catalyst"))
+      .slice(0, 3)
+      .map((n) => ({ title: n.title, url: n.url }));
     result.proposed.push({
       id: newId(), ticker: s.ticker, action: "buy", sizePct: DEFAULT_SIZE_PCT, bucket: "satellite",
       thesis: memo.thesis, killSignals: memo.killSignals, sources, status: "pending",
@@ -170,7 +174,7 @@ export async function scan(): Promise<ScanResult> {
 
 // One plain-language line per decision, so Cognee can connect tickers, sectors, rules and people.
 export const memoryRecord = (e: LedgerEntry, extra = "") =>
-  `${e.ts.slice(0, 10)}: Clockwork ${e.tier === "act" ? "acted automatically" : e.tier === "block" ? "blocked an action" : "recorded a signed decision"} on ${e.ticker}. Action: ${e.action}. Rule: ${e.rule}. ${e.detail} Accountable: ${e.approvedBy || e.owner}. ${extra}`.trim();
+  `${e.ts.slice(0, 10)}: Clockwork ${e.tier === "act" ? "acted automatically" : e.tier === "block" ? "blocked an action" : e.tier === "sign" ? "recorded a signed decision" : "proposed an action"} on ${e.ticker}. Action: ${e.action}. Rule: ${e.rule}. ${e.detail} Accountable: ${e.approvedBy || e.owner}. ${extra}`.trim();
 
 // ---------- decisions
 export async function approve(p: Proposal, signer: string): Promise<LedgerEntry> {
@@ -190,7 +194,7 @@ export async function approve(p: Proposal, signer: string): Promise<LedgerEntry>
     action = "Thesis re-confirmed, position kept";
   }
   await saveProposal({ ...p, status: "approved", decidedBy: signer, decidedAt: now });
-  const e = entry("propose", p.ticker, action, "Signed approval", mandate.owner, `Approved by ${signer}. Kill signals now monitored: ${p.killSignals.join("; ")}`, p.sources, signer);
+  const e = entry("sign", p.ticker, action, "Signed approval", mandate.owner, `Approved by ${signer}. Kill signals now monitored: ${p.killSignals.join("; ")}`, p.sources, signer);
   await addLedger(e);
   await remember(memoryRecord(e, `Thesis: ${p.thesis}`));
   return e;
@@ -200,7 +204,7 @@ export async function reject(p: Proposal, signer: string, reason: string): Promi
   const mandate = await getMandate();
   const now = new Date().toISOString();
   await saveProposal({ ...p, status: "rejected", decidedBy: signer, decidedAt: now, reason });
-  const e = entry("propose", p.ticker, `Rejected ${p.action}`, "Signed rejection", mandate.owner, reason || "No reason given.", p.sources, signer);
+  const e = entry("sign", p.ticker, `Rejected ${p.action}`, "Signed rejection", mandate.owner, reason || "No reason given.", p.sources, signer);
   await addLedger(e);
   await remember(memoryRecord(e, `Rejected thesis: ${p.thesis}`));
   return e;

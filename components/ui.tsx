@@ -36,6 +36,7 @@ const TIER: Record<Tier, { label: string; cls: string; dot: string }> = {
   act: { label: "Agent acted", cls: "bg-act-soft text-act border-[#bbf7d0]", dot: "bg-act" },
   propose: { label: "Needs you", cls: "bg-need-soft text-need border-[#fde68a]", dot: "bg-need" },
   block: { label: "Blocked", cls: "bg-block-soft text-block border-[#fecaca]", dot: "bg-block" },
+  sign: { label: "Signed", cls: "bg-accent-soft text-accent border-[#c7d2fe]", dot: "bg-accent" },
 };
 
 export function TierBadge({ tier, label }: { tier: Tier; label?: string }) {

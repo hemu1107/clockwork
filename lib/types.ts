@@ -92,7 +92,7 @@ export type Proposal = {
   memory?: string | null;
 };
 
-export type Tier = "act" | "propose" | "block";
+export type Tier = "act" | "propose" | "block" | "sign";
 export type LedgerEntry = {
   id: string;
   ts: string;

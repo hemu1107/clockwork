@@ -164,7 +164,7 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
                   {history.map((e) => (
                     <li key={e.id} className="rounded-lg border border-line p-3.5 text-sm">
                       <div className="flex items-center gap-2">
-                        <TierBadge tier={e.tier} label={e.tier === "propose" && e.approvedBy ? "Signed" : undefined} />
+                        <TierBadge tier={e.tier} />
                         <span className="font-medium">{e.action}</span>
                         <span className="num ml-auto text-xs text-muted">{fmtTime(e.ts)}</span>
                       </div>

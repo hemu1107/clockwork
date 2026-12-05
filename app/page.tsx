@@ -91,7 +91,7 @@ export default function Overview() {
           <ul className="divide-y divide-line">
             {(ledger ?? []).slice(0, 6).map((e) => (
               <li key={e.id} className="flex items-center gap-3 px-5 py-3 text-sm">
-                <TierBadge tier={e.tier} label={e.tier === "act" ? "Acted" : e.tier === "block" ? "Blocked" : e.approvedBy ? "Signed" : "Proposed"} />
+                <TierBadge tier={e.tier} label={e.tier === "act" ? "Acted" : e.tier === "block" ? "Blocked" : e.tier === "sign" ? "Signed" : "Proposed"} />
                 <span className="num w-12 font-medium">{e.ticker}</span>
                 <span className="min-w-0 flex-1 truncate text-ink/80">{e.action}</span>
                 <span className="num shrink-0 text-xs text-muted">{ago(e.ts)}</span>
