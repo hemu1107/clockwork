@@ -2,6 +2,12 @@
 // Docs: https://docs.cognee.ai/cognee-cloud/http-api  (X-Api-Key, /api/v1/add, /cognify, /search)
 const DATASET = "clockwork_decisions";
 
+const headers = (json = false): Record<string, string> => {
+  const h: Record<string, string> = { "X-Api-Key": process.env.COGNEE_API_KEY! };
+  if (process.env.COGNEE_TENANT_ID) h["X-Tenant-Id"] = process.env.COGNEE_TENANT_ID;
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+};
 const base = () => (process.env.COGNEE_BASE_URL || "").replace(/\/+$/, "").replace(/\/api$/, "");
 export const cogneeEnabled = () => Boolean(process.env.COGNEE_API_KEY && process.env.COGNEE_BASE_URL);
 
@@ -18,17 +24,16 @@ async function withTimeout<T>(ms: number, fn: (signal: AbortSignal) => Promise<T
 /** Store one decision record and start graph building in the background. Never throws. */
 export async function remember(text: string): Promise<void> {
   if (!cogneeEnabled()) return;
-  const key = process.env.COGNEE_API_KEY!;
   try {
     await withTimeout(8000, async (signal) => {
       const form = new FormData();
       form.append("datasetName", DATASET);
       form.append("raw_data", text);
-      const add = await fetch(`${base()}/api/v1/add`, { method: "POST", headers: { "X-Api-Key": key }, body: form, signal });
+      const add = await fetch(`${base()}/api/v1/add`, { method: "POST", headers: headers(), body: form, signal });
       if (!add.ok) throw new Error(`Cognee add ${add.status}`);
       await fetch(`${base()}/api/v1/cognify`, {
         method: "POST",
-        headers: { "X-Api-Key": key, "Content-Type": "application/json" },
+        headers: headers(true),
         body: JSON.stringify({ datasets: [DATASET], run_in_background: true }),
         signal,
       });
@@ -45,7 +50,7 @@ export async function recall(question: string): Promise<string | null> {
     return await withTimeout(9000, async (signal) => {
       const res = await fetch(`${base()}/api/v1/search`, {
         method: "POST",
-        headers: { "X-Api-Key": process.env.COGNEE_API_KEY!, "Content-Type": "application/json" },
+        headers: headers(true),
         body: JSON.stringify({ query: question, search_type: "GRAPH_COMPLETION", datasets: [DATASET] }),
         signal,
       });
