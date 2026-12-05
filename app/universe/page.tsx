@@ -1,14 +1,13 @@
 "use client";
-import { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, LayoutGrid, List, Loader2, Search } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, LayoutGrid, List, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLive } from "@/lib/hooks/useLive";
-import type { Phase, Stock } from "@/lib/types";
-import { PHASE_NAMES } from "@/lib/types";
+import { PHASE_NAMES, type Phase, type Stock } from "@/lib/types";
 import ClockDial, { DialLegend } from "@/components/ClockDial";
 import StockCard, { GapBadge } from "@/components/StockCard";
 import StockSheet from "@/components/StockSheet";
-import { cn } from "@/components/ui";
+import { ErrorState, Spinner, cn } from "@/components/ui";
 
 type Filter = "all" | "value_ahead" | "held" | Phase;
 type SortKey = "ticker" | "sector" | "price" | "change1d" | "value" | "price_phase" | "gap" | "drawdown";
@@ -16,7 +15,7 @@ type SortKey = "ticker" | "sector" | "price" | "change1d" | "value" | "price_pha
 const gapRank = (s: Stock) => s.valueClock.phase - s.priceClock.phase;
 
 export default function Universe() {
-  const { data: stocks } = useLive(api.stocks);
+  const { data: stocks, error, reload } = useLive(api.stocks);
   const { data: portfolio } = useLive(api.portfolio);
   const held = useMemo(() => new Set(portfolio?.holdings.map((h) => h.ticker)), [portfolio]);
   const [filter, setFilter] = useState<Filter>("all");
@@ -41,37 +40,26 @@ export default function Universe() {
     })[sort.k];
     return [...list].sort((a, b) => {
       const x = val(a), y = val(b);
-      return (typeof x === "string" ? x.localeCompare(y as string) : (x as number) - (y as number)) * sort.dir;
+      const cmp = typeof x === "string" && typeof y === "string" ? x.localeCompare(y) : Number(x) - Number(y);
+      return cmp * sort.dir;
     });
   }, [stocks, filter, q, sort, held]);
 
-  const counts = useMemo(() => ({
-    va: stocks?.filter((s) => s.gap === "value_ahead").length ?? 0,
-    held: held.size,
-  }), [stocks, held]);
-
   const chips: { k: Filter; label: string; n?: number }[] = [
     { k: "all", label: "All", n: stocks?.length },
-    { k: "value_ahead", label: "Value ahead of price", n: counts.va },
-    { k: "held", label: "Held", n: counts.held },
+    { k: "value_ahead", label: "Value ahead of price", n: stocks?.filter((s) => s.gap === "value_ahead").length ?? 0 },
+    { k: "held", label: "Held", n: held.size },
     ...([1, 2, 3, 4] as Phase[]).map((p) => ({ k: p as Filter, label: `Business: ${PHASE_NAMES[p]}` })),
   ];
 
-  const Th = ({ k, children, right }: { k: SortKey; children: React.ReactNode; right?: boolean }) => (
-    <th className={cn("px-4 py-2.5 font-medium", right && "text-right")}>
-      <button onClick={() => setSort((s) => ({ k, dir: s.k === k ? (-s.dir as 1 | -1) : -1 }))}
-        className={cn("inline-flex items-center gap-1 hover:text-ink", sort.k === k && "text-ink")}>
-        {children}
-        {sort.k === k && (sort.dir === 1 ? <ArrowUp size={11} /> : <ArrowDown size={11} />)}
-      </button>
-    </th>
-  );
+  const onSort = (k: SortKey) => setSort((s) => ({ k, dir: s.k === k ? (s.dir === 1 ? -1 : 1) : -1 }));
+  const th = (k: SortKey, label: string, right?: boolean) => <Th k={k} sort={sort} onSort={onSort} right={right}>{label}</Th>;
 
   return (
-    <div className="mx-auto max-w-[1280px]">
+    <div className="stagger mx-auto max-w-[1280px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="display text-[34px] leading-tight">Coverage universe</h2>
+          <h2 className="display text-title leading-tight">Coverage universe</h2>
           <p className="mt-0.5 text-sm text-muted">New York-headquartered public companies. Each is scored on a value clock (the business) and a price clock (the market).</p>
         </div>
         <DialLegend />
@@ -79,22 +67,22 @@ export default function Universe() {
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative">
-          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ticker, name or sector"
-            className="h-8 w-64 rounded-md border border-line bg-card pl-8 pr-3 text-[13px] outline-none focus:border-accent" />
+          <Search size={14} aria-hidden className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+          <input aria-label="Search companies" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ticker, name or sector"
+            className="h-8 w-64 rounded-md border border-line bg-card pl-8 pr-3 text-small outline-none focus:border-accent" />
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filter companies" className="flex flex-wrap gap-1.5">
           {chips.map((c) => (
-            <button key={String(c.k)} onClick={() => setFilter(c.k)}
-              className={cn("rounded-md border px-2.5 py-1 text-[12.5px] transition",
+            <button key={String(c.k)} type="button" aria-pressed={filter === c.k} onClick={() => setFilter(c.k)}
+              className={cn("rounded-md border px-2.5 py-1 text-meta transition",
                 filter === c.k ? "border-ink bg-ink text-white" : "border-line bg-card text-ink/75 hover:bg-paper")}>
               {c.label}{c.n !== undefined && <span className={cn("num ml-1.5", filter === c.k ? "text-white/70" : "text-muted")}>{c.n}</span>}
             </button>
           ))}
         </div>
-        <div className="ml-auto flex rounded-md border border-line bg-card p-0.5">
+        <div role="group" aria-label="Layout" className="ml-auto flex rounded-md border border-line bg-card p-0.5">
           {(["table", "grid"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} aria-label={v}
+            <button key={v} type="button" onClick={() => setView(v)} aria-label={v === "table" ? "Table view" : "Grid view"} aria-pressed={view === v}
               className={cn("rounded px-2 py-1", view === v ? "bg-paper text-ink" : "text-muted hover:text-ink")}>
               {v === "table" ? <List size={15} /> : <LayoutGrid size={15} />}
             </button>
@@ -103,7 +91,7 @@ export default function Universe() {
       </div>
 
       {!stocks ? (
-        <div className="grid h-64 place-items-center text-muted"><Loader2 className="animate-spin" /></div>
+        error ? <ErrorState message={error} onRetry={reload} /> : <Spinner />
       ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {rows.map((s) => <StockCard key={s.ticker} s={s} held={held.has(s.ticker)} onClick={() => setOpen(s.ticker)} />)}
@@ -113,15 +101,15 @@ export default function Universe() {
           <table className="w-full min-w-[1080px] text-sm">
             <thead className="border-b border-line bg-paper/60 text-left text-xs text-muted">
               <tr>
-                <Th k="ticker">Company</Th>
-                <Th k="sector">Sector</Th>
-                <Th k="price" right>Price</Th>
-                <Th k="change1d" right>1D</Th>
-                <th className="px-4 py-2.5 font-medium">Clock</th>
-                <Th k="value">Business</Th>
-                <Th k="price_phase">Market</Th>
-                <Th k="gap">Signal</Th>
-                <Th k="drawdown" right>Off high</Th>
+                {th("ticker", "Company")}
+                {th("sector", "Sector")}
+                {th("price", "Price", true)}
+                {th("change1d", "1D", true)}
+                <th scope="col" className="px-4 py-2.5 font-medium">Clock</th>
+                {th("value", "Business")}
+                {th("price_phase", "Market")}
+                {th("gap", "Signal")}
+                {th("drawdown", "Off high", true)}
               </tr>
             </thead>
             <tbody>
@@ -130,9 +118,12 @@ export default function Universe() {
                   className={cn("cursor-pointer border-b border-line last:border-0 transition hover:bg-paper", s.gap === "value_ahead" && "bg-accent-soft/30")}>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-2">
-                      <span className="num w-12 font-medium">{s.ticker}</span>
-                      <span className="max-w-[190px] truncate text-ink/80" title={s.name}>{s.name}</span>
-                      {held.has(s.ticker) && <span className="rounded border border-line px-1 text-[11px] font-medium text-muted">Held</span>}
+                      {/* The row is clickable for mouse users; this button is the keyboard and screen-reader target. */}
+                      <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(s.ticker); }} className="flex items-center gap-2 text-left">
+                        <span className="num w-12 font-medium">{s.ticker}</span>
+                        <span className="max-w-[190px] truncate text-ink/80" title={s.name}>{s.name}</span>
+                      </button>
+                      {held.has(s.ticker) && <span className="rounded border border-line px-1 text-micro font-medium text-muted">Held</span>}
                     </div>
                   </td>
                   <td className="max-w-[150px] truncate whitespace-nowrap px-4 py-2.5 text-muted" title={s.sector}>{s.sector}</td>
@@ -159,8 +150,20 @@ export default function Universe() {
 function PhaseCell({ p, accent }: { p: Phase; accent?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span className={cn("num grid h-5 w-5 place-items-center rounded text-[11px] font-medium", accent ? "bg-accent-soft text-accent" : "bg-black/5 text-ink/70")}>{p}</span>
-      <span className="text-[13px] text-ink/80">{PHASE_NAMES[p]}</span>
+      <span className={cn("num grid h-5 w-5 place-items-center rounded text-micro font-medium", accent ? "bg-accent-soft text-accent" : "bg-black/5 text-ink/70")}>{p}</span>
+      <span className="text-small text-ink/80">{PHASE_NAMES[p]}</span>
     </span>
+  );
+}
+
+function Th({ k, sort, onSort, right, children }: { k: SortKey; sort: { k: SortKey; dir: 1 | -1 }; onSort: (k: SortKey) => void; right?: boolean; children: ReactNode }) {
+  const active = sort.k === k;
+  return (
+    <th scope="col" aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined} className={cn("px-4 py-2.5 font-medium", right && "text-right")}>
+      <button type="button" onClick={() => onSort(k)} className={cn("inline-flex items-center gap-1 hover:text-ink", active && "text-ink")}>
+        {children}
+        {active && (sort.dir === 1 ? <ArrowUp size={11} aria-hidden /> : <ArrowDown size={11} aria-hidden />)}
+      </button>
+    </th>
   );
 }

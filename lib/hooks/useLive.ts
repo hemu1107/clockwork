@@ -1,26 +1,38 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { REFRESH } from "@/lib/api";
 
-/** Loads data once and reloads whenever anything in the app emits a refresh (scan, approval, stress test). */
+/** Loads once, then reloads whenever the app emits a refresh (agent run, signature, stress test). */
 export function useLive<T>(loader: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Loaders are module-level api functions, but a ref keeps `load` stable even if a caller passes an inline one.
+  const loaderRef = useRef(loader);
+  loaderRef.current = loader;
+  const alive = useRef(true);
+
   const load = useCallback(async () => {
     try {
-      setData(await loader());
+      const next = await loaderRef.current();
+      if (!alive.current) return;
+      setData(next);
       setError(null);
     } catch (e) {
-      setError((e as Error).message);
+      if (alive.current) setError(e instanceof Error ? e.message : String(e));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   useEffect(() => {
+    alive.current = true;
     load();
     window.addEventListener(REFRESH, load);
-    return () => window.removeEventListener(REFRESH, load);
+    return () => {
+      alive.current = false;
+      window.removeEventListener(REFRESH, load);
+    };
   }, [load]);
-  return { data, error, reload: load };
+
+  return { data, error, loading: data === null && error === null, reload: load };
 }
 
 export const ago = (iso?: string) => {

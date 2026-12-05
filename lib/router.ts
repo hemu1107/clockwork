@@ -1,6 +1,7 @@
 // The agent. Risk-reducing actions run on their own when the mandate pre-approves them.
 // Risk-adding actions become proposals that a named person must sign. Rule breaches are blocked.
 import type { Holding, LedgerEntry, Mandate, Portfolio, Proposal, ScanResult, Stock } from "./types";
+import { AGENT_NAME, isQuotePage } from "./fund";
 import {
   addLedger, getMandate, getPortfolio, getStocks, listLedger, listProposals, newId, putPortfolio, saveProposal,
 } from "./store";
@@ -113,7 +114,7 @@ export async function scan(): Promise<ScanResult> {
     const s = stocks.find((x) => x.ticker === p.ticker);
     const veto = s && vetoHit(s, mandate);
     if (!veto) continue;
-    await saveProposal({ ...p, status: "rejected", decidedBy: "Clockwork agent", decidedAt: new Date().toISOString(), reason: veto.reason });
+    await saveProposal({ ...p, status: "rejected", decidedBy: AGENT_NAME, decidedAt: new Date().toISOString(), reason: veto.reason });
     pending.delete(`${p.ticker}:buy`);
     result.blocked.push(entry("block", p.ticker, `Withdrew pending buy of ${p.sizePct}%`,
       `Governance veto: ${veto.reason}`, mandate.owner,
@@ -146,7 +147,7 @@ export async function scan(): Promise<ScanResult> {
     );
     const memo = await writeMemo(s, DEFAULT_SIZE_PCT, memory);
     const sources = (s.news || [])
-      .filter((n) => n.label !== "red_flag" && n.url.startsWith("http") && !/stock price, news|quote & history|stock quote/i.test(n.title))
+      .filter((n) => n.label !== "red_flag" && n.url.startsWith("http") && !isQuotePage(n.url, n.title))
       .sort((a, b) => Number(b.label === "catalyst") - Number(a.label === "catalyst"))
       .slice(0, 3)
       .map((n) => ({ title: n.title, url: n.url }));

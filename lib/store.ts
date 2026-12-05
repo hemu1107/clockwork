@@ -14,7 +14,11 @@ type Mem = {
   ledger: LedgerEntry[];
 };
 
-const g = globalThis as unknown as { __cwMongo?: Promise<MongoClient>; __cwMem?: Mem };
+// Cached on globalThis so dev hot-reloads and warm serverless invocations reuse one client.
+const g = globalThis as typeof globalThis & { __cwMongo?: Promise<MongoClient>; __cwMem?: Mem };
+
+type Singleton<T> = T & { _id: string };
+const DEFAULT_ID = "default";
 
 export const usingMongo = () => Boolean(process.env.MONGODB_URI);
 
@@ -47,7 +51,6 @@ const strip = <T,>(d: unknown): T => {
 
 export const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
-// ---------------- stocks
 export async function getStocks(): Promise<Stock[]> {
   if (!usingMongo()) return mem().stocks;
   const docs = await (await db()).collection("stocks").find({}).sort({ ticker: 1 }).toArray();
@@ -78,10 +81,9 @@ export async function addNews(ticker: string, item: NewsItem) {
   await setNews(ticker, [item, ...(s.news || [])]);
 }
 
-// ---------------- mandate
 export async function getMandate(): Promise<Mandate> {
   if (!usingMongo()) return mem().mandate;
-  const d = await (await db()).collection("mandate").findOne({ _id: "default" as never });
+  const d = await (await db()).collection<Singleton<Mandate>>("mandate").findOne({ _id: DEFAULT_ID });
   return d ? strip<Mandate>(d) : sampleMandate(OWNER);
 }
 
@@ -90,13 +92,12 @@ export async function putMandate(m: Mandate) {
     mem().mandate = m;
     return;
   }
-  await (await db()).collection("mandate").replaceOne({ _id: "default" as never }, m, { upsert: true });
+  await (await db()).collection<Singleton<Mandate>>("mandate").replaceOne({ _id: DEFAULT_ID }, m, { upsert: true });
 }
 
-// ---------------- portfolio
 export async function getPortfolio(): Promise<Portfolio> {
   if (!usingMongo()) return mem().portfolio;
-  const d = await (await db()).collection("portfolio").findOne({ _id: "default" as never });
+  const d = await (await db()).collection<Singleton<Portfolio>>("portfolio").findOne({ _id: DEFAULT_ID });
   return d ? strip<Portfolio>(d) : { cashPct: 100, holdings: [] };
 }
 
@@ -107,7 +108,7 @@ export async function putPortfolio(p: Portfolio) {
     mem().portfolio = p;
     return;
   }
-  await (await db()).collection("portfolio").replaceOne({ _id: "default" as never }, p, { upsert: true });
+  await (await db()).collection<Singleton<Portfolio>>("portfolio").replaceOne({ _id: DEFAULT_ID }, p, { upsert: true });
 }
 
 export async function basePrice(ticker: string): Promise<number | null> {
@@ -126,7 +127,7 @@ export async function resetSimulation() {
     return;
   }
   const d = await db();
-  await d.collection("stocks").updateMany({}, { $pull: { news: { simulated: true } } } as never);
+  await d.collection<Stock>("stocks").updateMany({}, { $pull: { news: { simulated: true } } });
   const p = await getPortfolio();
   for (const h of p.holdings) {
     const bp = await basePrice(h.ticker);
@@ -135,7 +136,6 @@ export async function resetSimulation() {
   await putPortfolio(p);
 }
 
-// ---------------- proposals
 export async function listProposals(): Promise<Proposal[]> {
   const all = !usingMongo()
     ? [...mem().proposals]
@@ -162,7 +162,6 @@ export async function saveProposal(p: Proposal) {
   await (await db()).collection("proposals").replaceOne({ id: p.id }, p, { upsert: true });
 }
 
-// ---------------- ledger
 export async function listLedger(): Promise<LedgerEntry[]> {
   const all = !usingMongo()
     ? [...mem().ledger]

@@ -3,11 +3,12 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Activity, Loader2, Play } from "lucide-react";
 import { toast } from "sonner";
-import { api, emitRefresh } from "@/lib/api";
+import { api } from "@/lib/api";
 import { ago, useLive } from "@/lib/hooks/useLive";
-import { Button } from "./ui";
+import { Button, errMessage } from "./ui";
 import StressTest from "./StressTest";
-import { RUN_EVENT, type RunDetail } from "./RunTheater";
+import { FUND_NAV_USD, usd } from "@/lib/fund";
+import { runAgent } from "@/lib/run";
 
 const TITLES: Record<string, string> = {
   "/": "Overview",
@@ -18,12 +19,6 @@ const TITLES: Record<string, string> = {
   "/audit": "Audit trail",
 };
 
-export async function runAgent(context?: string) {
-  const promise = api.scan();
-  window.dispatchEvent(new CustomEvent<RunDetail>(RUN_EVENT, { detail: { promise, context } }));
-  await promise;
-  emitRefresh();
-}
 
 export default function Topbar() {
   const path = usePathname();
@@ -41,7 +36,7 @@ export default function Topbar() {
     try {
       await runAgent();
     } catch (e) {
-      toast.error((e as Error).message);
+      toast.error(errMessage(e));
     } finally {
       setRunning(false);
     }
@@ -49,32 +44,32 @@ export default function Topbar() {
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-card/85 px-6 backdrop-blur-md lg:px-10">
-      <span className="hidden text-[13.5px] text-muted md:inline">{owner ? `${owner.split(" ")[0]}'s fund` : "Fund"}</span>
-      <span className="hidden text-[13.5px] text-line md:inline">/</span>
-      <h1 className="whitespace-nowrap text-[14.5px] font-semibold">{title}</h1>
-      <span className="ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11.5px] text-muted sm:inline-flex">
-        <span className="h-1.5 w-1.5 rounded-full bg-brass" /> Paper trading
+      <span className="hidden text-body-sm text-muted md:inline">{owner ? `${owner.split(" ")[0]}'s fund` : "Fund"}</span>
+      <span aria-hidden className="hidden text-body-sm text-line md:inline">/</span>
+      <h1 className="whitespace-nowrap text-ui font-semibold">{title}</h1>
+      <span className="ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-paper px-2.5 py-0.5 text-caption text-muted sm:inline-flex">
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brass" /> Paper fund, {usd(FUND_NAV_USD)}
       </span>
 
       <div className="ml-auto flex items-center gap-2.5">
-        <span className="mr-1 hidden items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted 2xl:flex">
-          <Activity size={13} /> Last run <span className="num text-ink/80">{ago(last)}</span>
+        <span className="mr-1 hidden items-center gap-1.5 whitespace-nowrap text-meta text-muted 2xl:flex">
+          <Activity size={13} aria-hidden /> Last run <span className="num text-ink/80">{ago(last)}</span>
         </span>
         <Button variant="outline" size="sm" className="h-9" onClick={() => setStress(true)}>Stress test</Button>
         <Button size="sm" className="h-9 px-4" onClick={run} disabled={running}>
-          {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={13} fill="currentColor" />} Run agent
+          {running ? <Loader2 size={14} aria-hidden className="animate-spin" /> : <Play size={13} aria-hidden fill="currentColor" />} Run agent
         </Button>
         {owner && (
           <div className="ml-2 flex items-center gap-2.5 border-l border-line pl-4">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-vault text-[11.5px] font-semibold text-white ring-2 ring-brass/40 ring-offset-2 ring-offset-card">{initials}</span>
+            <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-vault text-caption font-semibold text-white ring-2 ring-brass/40 ring-offset-2 ring-offset-card">{initials}</span>
             <div className="hidden whitespace-nowrap leading-tight xl:block">
-              <div className="text-[13px] font-medium">{owner}</div>
-              <div className="text-[11.5px] text-muted">Portfolio manager</div>
+              <div className="text-small font-medium">{owner}</div>
+              <div className="text-caption text-muted">Portfolio manager</div>
             </div>
           </div>
         )}
       </div>
-      <StressTest open={stress} onClose={() => setStress(false)} />
+      {stress && <StressTest onClose={() => setStress(false)} />}
     </header>
   );
 }

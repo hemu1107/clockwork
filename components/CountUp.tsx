@@ -1,12 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
 
+const NUMBER = /^([^\d−-]*)([−-]?)(\d+(?:\.\d+)?)(.*)$/;
+
 /** Animates the leading number in a string ("45%", "−18.0%", "12") from 0 to its value. */
 export default function CountUp({ value, ms = 700 }: { value: string; ms?: number }) {
-  const m = value.match(/^([^\d−-]*)([−-]?)(\d+(?:\.\d+)?)(.*)$/);
+  const m = value.match(NUMBER);
+  const animatable = m !== null;
   const [t, setT] = useState(0);
+
   useEffect(() => {
-    if (!m) return;
+    if (!animatable) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setT(1);
+      return;
+    }
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
@@ -16,8 +24,8 @@ export default function CountUp({ value, ms = 700 }: { value: string; ms?: numbe
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, ms, animatable]);
+
   if (!m) return <>{value}</>;
   const [, pre, sign, num, post] = m;
   const decimals = num.includes(".") ? num.split(".")[1].length : 0;
