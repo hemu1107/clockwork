@@ -1,12 +1,13 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Activity, Loader2, Play } from "lucide-react";
+import { Activity, Loader2, Play, Search } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { ago, useLive } from "@/lib/hooks/useLive";
 import { Button, errMessage } from "./ui";
 import StressTest from "./StressTest";
+import { OPEN_COMMANDS } from "./CommandBar";
 import { FUND_NAV_USD, usd } from "@/lib/fund";
 import { runAgent } from "@/lib/run";
 
@@ -51,7 +52,12 @@ export default function Topbar() {
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brass" /> Paper fund, {usd(FUND_NAV_USD)}
       </span>
 
-      <div className="ml-auto flex items-center gap-2.5">
+      <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_COMMANDS))}
+        className="ml-auto hidden h-9 w-[260px] items-center gap-2 rounded-lg border border-line bg-paper px-3 text-small text-muted transition hover:border-line-strong lg:flex">
+        <Search size={14} aria-hidden /> Search or run a command
+        <kbd className="ml-auto rounded border border-line bg-card px-1.5 text-micro">⌘K</kbd>
+      </button>
+      <div className="flex items-center gap-2.5 max-lg:ml-auto">
         <span className="mr-1 hidden items-center gap-1.5 whitespace-nowrap text-meta text-muted 2xl:flex">
           <Activity size={13} aria-hidden /> Last run <span className="num text-ink/80">{ago(last)}</span>
         </span>
