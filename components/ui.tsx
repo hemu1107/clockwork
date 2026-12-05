@@ -19,7 +19,7 @@ export function Button({ variant = "primary", size = "md", className, type = "bu
       type={type}
       {...p}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+        "press inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
         size === "sm" ? "h-8 px-3 text-small" : "h-9 px-4 text-sm",
         variant === "primary" && "bg-accent text-white shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_1px_2px_rgba(13,22,37,.2)] hover:bg-accent-hover",
         variant === "outline" && "elev border border-line bg-card hover:border-line-strong hover:bg-surface",
@@ -37,7 +37,7 @@ const CARD = "rounded-2xl border border-line bg-card elev";
 export function Card({ className, children, onClick, label }: { className?: string; children: ReactNode; onClick?: () => void; label?: string }) {
   if (!onClick) return <div className={cn(CARD, className)}>{children}</div>;
   return (
-    <button type="button" onClick={onClick} aria-label={label} className={cn(CARD, "block w-full cursor-pointer text-left transition hover:border-line-strong", className)}>
+    <button type="button" onClick={onClick} aria-label={label} className={cn(CARD, "lift block w-full cursor-pointer text-left hover:border-line-strong", className)}>
       {children}
     </button>
   );

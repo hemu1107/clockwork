@@ -20,7 +20,7 @@ export default function PortfolioPage() {
   const pnl = p.holdings.reduce((a, h) => a + h.weightPct * (h.price / h.costBasis - 1), 0);
 
   return (
-    <div className="mx-auto max-w-[1180px] space-y-6">
+    <div className="stagger mx-auto max-w-[1180px] space-y-6">
       <div className="flex items-end justify-between">
         <div>
           <h2 className="display text-title leading-tight">Model portfolio</h2>

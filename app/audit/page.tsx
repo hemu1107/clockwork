@@ -45,7 +45,7 @@ export default function AuditPage() {
   if (!rows && error) return <ErrorState message={error} onRetry={reload} />;
 
   return (
-    <div className="mx-auto max-w-[1280px]">
+    <div className="stagger mx-auto max-w-[1280px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="display text-title leading-tight">Who owns this decision?</h2>

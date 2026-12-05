@@ -32,7 +32,7 @@ export default function PolicyPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[820px]">
+    <div className="stagger mx-auto max-w-[820px]">
       <article className="rounded-2xl border border-line bg-card elev">
         <header className="flex items-start justify-between gap-6 border-b border-line px-10 py-8">
           <div>

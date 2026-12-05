@@ -19,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <div className="flex min-h-screen">
           <Sidebar />
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="canvas-wash flex min-w-0 flex-1 flex-col">
             <Topbar />
             <main className="flex-1 px-6 py-7 lg:px-10 lg:py-8">{children}</main>
           </div>

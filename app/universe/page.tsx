@@ -56,7 +56,7 @@ export default function Universe() {
   const th = (k: SortKey, label: string, right?: boolean) => <Th k={k} sort={sort} onSort={onSort} right={right}>{label}</Th>;
 
   return (
-    <div className="mx-auto max-w-[1280px]">
+    <div className="stagger mx-auto max-w-[1280px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="display text-title leading-tight">Coverage universe</h2>

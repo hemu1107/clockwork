@@ -38,8 +38,8 @@ export default function Overview() {
     .slice(0, 5);
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-6">
-      <header className="rise flex flex-wrap items-end justify-between gap-4">
+    <div className="stagger mx-auto max-w-[1200px] space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="display text-title">{greeting(mandate.data?.owner.split(" ")[0])}</h2>
           <p className="mt-1 text-lead text-muted">
@@ -73,7 +73,7 @@ export default function Overview() {
                       const amount = (FUND_NAV_USD * x.sizePct) / 100;
                       const price = priceOf(x.ticker);
                       return (
-                        <li key={x.id} className="flex items-center gap-4 px-6 py-4">
+                        <li key={x.id} className="flex items-center gap-4 px-6 py-4 transition-colors hover:bg-surface">
                           <span className="num w-14 shrink-0 font-semibold">{x.ticker}</span>
                           <div className="min-w-0 flex-1">
                             <p className="text-body font-medium">
