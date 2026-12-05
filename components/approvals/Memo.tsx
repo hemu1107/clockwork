@@ -94,7 +94,7 @@ export default function Memo({ p, mandate, portfolio, stock }: { p: Proposal; ma
         </Section>
       )}
 
-      <Section title="Kill signals" icon={<ShieldAlert size={13} />} aside={<span className="text-micro font-normal text-muted">Monitored after approval</span>}>
+      <Section title="Kill signals" icon={<ShieldAlert size={13} />} aside={<span className="text-micro font-normal text-muted">Kept on file with the position</span>}>
         <ol className="space-y-2">
           {p.killSignals.map((k, i) => (
             <li key={k} className="flex gap-3 text-body leading-relaxed">
