@@ -195,7 +195,7 @@ export async function approve(p: Proposal, signer: string): Promise<LedgerEntry>
     action = "Thesis re-confirmed, position kept";
   }
   await saveProposal({ ...p, status: "approved", decidedBy: signer, decidedAt: now });
-  const e = entry("sign", p.ticker, action, "Signed approval", mandate.owner, `Approved by ${signer}. Kill signals now monitored: ${p.killSignals.join("; ")}`, p.sources, signer);
+  const e = entry("sign", p.ticker, action, "Signed approval", mandate.owner, `Approved by ${signer}. Kill signals on file for review: ${p.killSignals.join("; ")}`, p.sources, signer);
   await addLedger(e);
   await remember(memoryRecord(e, `Thesis: ${p.thesis}`));
   return e;

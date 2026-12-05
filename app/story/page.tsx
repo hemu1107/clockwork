@@ -80,6 +80,14 @@ const RUN = [
   ["Records who owns it", "Every decision stored in MongoDB with a name beside it."],
 ];
 
+// Roadmap, in the order it would ship.
+const NEXT = [
+  ["Broker execution", "Signed trades routed to a paper, then live, brokerage account. Same signatures, real orders."],
+  ["Kill-signal alerts", "The agent checks each signed kill signal on every run and asks you to review the moment one trips."],
+  ["Tiered signing authority", "Analysts sign small trades, the PM signs larger ones, two signatures above a set size."],
+  ["Learning memory", "Cognee recalls past decisions and mistakes, so each new memo cites what the fund learned."],
+];
+
 const STACK = [
   { icon: Database, t: "MongoDB Atlas", d: "Policy, portfolio, proposals and the full audit trail." },
   { icon: Newspaper, t: "You.com", d: "Live, sourced news before every decision." },
@@ -206,6 +214,22 @@ export default function Story() {
               ))}
             </div>
             <p className="reveal mt-14 max-w-[640px] text-lead leading-relaxed text-muted">The investment rules come from practitioners with decades of fund-management experience. The agent enforces them and shows its work.</p>
+          </div>
+        </section>
+
+        <section className="border-t border-line bg-card">
+          <div className="mx-auto max-w-[1160px] px-6 py-24 md:px-8">
+            <h2 className="serif reveal text-[34px]">What&apos;s next</h2>
+            <p className="reveal mt-3 max-w-[640px] text-lead text-ink/65">The signing model stays the same. What it can touch grows.</p>
+            <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {NEXT.map(([t, d], i) => (
+                <li key={t} className="reveal lift relative rounded-2xl border border-line bg-paper/60 p-6" style={{ ["--d" as string]: `${i * 90}ms` }}>
+                  <span className="num text-meta font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
+                  <p className="mt-3 text-[16px] font-semibold">{t}</p>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink/65">{d}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 

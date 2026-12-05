@@ -4,13 +4,15 @@ import { useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useLive } from "@/lib/hooks/useLive";
 import StockSheet from "@/components/StockSheet";
-import { Card, ErrorState, Spinner, cn } from "@/components/ui";
+import type { Proposal } from "@/lib/types";
+import { Card, ErrorState, Spinner, cn, fmtTime } from "@/components/ui";
 import CountUp from "@/components/CountUp";
 
 export default function PortfolioPage() {
   const { data: p, error, reload } = useLive(api.portfolio);
   const { data: m } = useLive(api.mandate);
   const { data: stocks } = useLive(api.stocks);
+  const { data: proposals } = useLive(api.proposals);
   const [open, setOpen] = useState<string | null>(null);
   const names = useMemo(() => Object.fromEntries((stocks ?? []).map((s) => [s.ticker, s.name])), [stocks]);
 
@@ -99,6 +101,8 @@ export default function PortfolioPage() {
         </div>
       </Card>
 
+      <KillSignalsOnFile proposals={proposals ?? []} held={new Set(p.holdings.map((h) => h.ticker))} names={names} />
+
       <StockSheet ticker={open} onClose={() => setOpen(null)} />
     </div>
   );
@@ -126,5 +130,39 @@ function DrawdownBar({ dd, review, exit }: { dd: number; review: number; exit: n
       </div>
       <span className={cn("num text-small", dd >= exit ? "text-block" : dd >= review ? "text-need" : "text-muted")}>{dd > 0 ? `−${dd.toFixed(1)}%` : "0.0%"}</span>
     </div>
+  );
+}
+
+/** The conditions the PM signed against for each open position, so the reason to exit is written down before it is needed. */
+function KillSignalsOnFile({ proposals, held, names }: { proposals: Proposal[]; held: Set<string>; names: Record<string, string> }) {
+  const signed = proposals.filter((x) => x.status === "approved" && x.action !== "review" && held.has(x.ticker));
+  return (
+    <Card className="p-5">
+      <div className="mb-1 flex items-baseline justify-between gap-4">
+        <h3 className="text-sm font-semibold">Kill signals on file</h3>
+        <span className="text-caption text-muted">Drawdown rules run automatically; these are reviewed with you</span>
+      </div>
+      {signed.length === 0 ? (
+        <p className="mt-3 text-sm text-muted">Positions you approve will show the conditions that would prove their thesis wrong, with your signature.</p>
+      ) : (
+        <ul className="mt-3 divide-y divide-line">
+          {signed.map((x) => (
+            <li key={x.id} className="grid gap-3 py-4 md:grid-cols-[180px_1fr]">
+              <div>
+                <p className="num font-semibold">{x.ticker} <span className="font-normal text-muted">{names[x.ticker]}</span></p>
+                <p className="mt-1 text-caption text-muted">Signed by <span className="sign text-small text-ink">{x.decidedBy}</span>{x.decidedAt && `, ${fmtTime(x.decidedAt)}`}</p>
+              </div>
+              <ol className="space-y-1.5">
+                {x.killSignals.map((k, i) => (
+                  <li key={k} className="flex gap-2.5 text-small">
+                    <span className="num grid h-5 w-5 shrink-0 place-items-center rounded-full bg-paper text-micro text-muted">{i + 1}</span>{k}
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
