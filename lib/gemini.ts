@@ -1,14 +1,25 @@
 // Gemini: labels news and writes proposal memos. Every call has a deterministic fallback so the demo never breaks.
-import { GoogleGenAI, Type } from "@google/genai";
+// Uses the Interactions API: newer Gemini API keys get 404 from models.generateContent.
+import { GoogleGenAI } from "@google/genai";
 import type { Mandate, NewsItem, NewsLabel, Stock } from "./types";
 import type { RawNews } from "./youcom";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 function client() {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
   return new GoogleGenAI({ apiKey: key });
+}
+
+/** One structured-JSON call to Gemini. Returns the raw JSON text. */
+async function generateJson(ai: GoogleGenAI, input: string, schema: Record<string, unknown>): Promise<string> {
+  const res = await ai.interactions.create({
+    model: MODEL,
+    input,
+    response_format: { type: "text", mime_type: "application/json", schema },
+  });
+  return res.output_text ?? "";
 }
 
 export const geminiEnabled = () => Boolean(process.env.GEMINI_API_KEY);
@@ -28,32 +39,29 @@ export async function labelNews(stock: Stock, raw: RawNews[], mandate: Mandate):
   if (!ai || raw.length === 0) return fallback();
 
   try {
-    const res = await ai.models.generateContent({
-      model: MODEL,
-      contents: `You are a buy-side analyst. For each news item about ${stock.name} (${stock.ticker}), label it:
+    const text = await generateJson(
+      ai,
+      `You are a buy-side analyst. For each news item about ${stock.name} (${stock.ticker}), label it:
 "catalyst" = could improve the business or its valuation (new management, product, guidance raise, margin improvement, buyback, favorable regulation);
 "red_flag" = governance, legal, accounting or solvency risk, or a structural business problem (also anything matching: ${mandate.vetoKeywords.join(", ")});
 "noise" = routine price commentary or unrelated.
 Write a one-sentence factual summary. Return items in the same order.
 
 ${raw.map((r, i) => `[${i}] ${r.title}\n${r.snippet}`).join("\n\n")}`,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              index: { type: Type.INTEGER },
-              label: { type: Type.STRING, enum: ["catalyst", "red_flag", "noise"] },
-              summary: { type: Type.STRING },
-            },
-            required: ["index", "label", "summary"],
+      {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            index: { type: "integer" },
+            label: { type: "string", enum: ["catalyst", "red_flag", "noise"] },
+            summary: { type: "string" },
           },
+          required: ["index", "label", "summary"],
         },
       },
-    });
-    const parsed = JSON.parse(res.text ?? "[]") as { index: number; label: NewsLabel; summary: string }[];
+    );
+    const parsed = JSON.parse(text || "[]") as { index: number; label: NewsLabel; summary: string }[];
     return raw.map((r, i) => {
       const p = parsed.find((x) => x.index === i);
       return { ...r, label: p?.label ?? keywordLabel(r.title, mandate.vetoKeywords), summary: p?.summary ?? r.snippet };
@@ -90,9 +98,9 @@ export async function writeMemo(stock: Stock, sizePct: number, memory?: string |
       .slice(0, 5)
       .map((n) => `- [${n.label}] ${n.title} (${n.source})`)
       .join("\n");
-    const res = await ai.models.generateContent({
-      model: MODEL,
-      contents: `You are a disciplined buy-side analyst writing a proposal memo for a portfolio manager who must sign it.
+    const text = await generateJson(
+      ai,
+      `You are a disciplined buy-side analyst writing a proposal memo for a portfolio manager who must sign it.
 Stock: ${stock.name} (${stock.ticker}), sector ${stock.sector}.
 Value clock (business reality): phase ${stock.valueClock.phase} ${stock.valueClock.phaseName}, score ${stock.valueClock.score}/5.
 Price clock (market behaviour): phase ${stock.priceClock.phase} ${stock.priceClock.phaseName}, ${stock.priceClock.drawdownPct.toFixed(1)}% below 52-week high.
@@ -106,19 +114,16 @@ If the memory shows a similar past mistake, say so in the thesis and make one ki
 
 Write: "thesis" = exactly 3 sentences, cite specific numbers from the signals, explain why the business is ahead of the price. Do not invent figures.
 "killSignals" = exactly 3 concrete, measurable conditions that would prove the thesis wrong.`,
-      config: {
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            thesis: { type: Type.STRING },
-            killSignals: { type: Type.ARRAY, items: { type: Type.STRING } },
-          },
-          required: ["thesis", "killSignals"],
+      {
+        type: "object",
+        properties: {
+          thesis: { type: "string" },
+          killSignals: { type: "array", items: { type: "string" }, minItems: 3, maxItems: 3 },
         },
+        required: ["thesis", "killSignals"],
       },
-    });
-    const p = JSON.parse(res.text ?? "{}");
+    );
+    const p = JSON.parse(text || "{}");
     if (!p.thesis || !Array.isArray(p.killSignals)) return templateMemo(stock);
     return { thesis: p.thesis, killSignals: p.killSignals.slice(0, 3), aiGenerated: true };
   } catch (e) {
