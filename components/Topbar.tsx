@@ -44,6 +44,7 @@ export default function Topbar() {
   };
 
   return (
+    <>
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-card/85 px-6 backdrop-blur-md lg:px-10">
       <span className="hidden text-body-sm text-muted md:inline">{owner ? `${owner.split(" ")[0]}'s fund` : "Fund"}</span>
       <span aria-hidden className="hidden text-body-sm text-line md:inline">/</span>
@@ -75,7 +76,9 @@ export default function Topbar() {
           </div>
         )}
       </div>
-      {stress && <StressTest onClose={() => setStress(false)} />}
     </header>
+    {/* Rendered outside the header: its backdrop-filter would otherwise trap the fixed panel inside the bar. */}
+    {stress && <StressTest onClose={() => setStress(false)} />}
+    </>
   );
 }
