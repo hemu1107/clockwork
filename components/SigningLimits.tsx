@@ -48,10 +48,10 @@ export default function SigningLimits({ m }: { m: Mandate }) {
     <section className="overflow-hidden rounded-2xl border border-line bg-card elev">
       <div className="flex items-baseline justify-between gap-4 border-b border-line px-6 py-4">
         <div>
-          <h3 className="text-[14.5px] font-semibold">The agent&apos;s signing limits</h3>
-          <p className="mt-0.5 text-[13px] text-muted">Like a junior analyst&apos;s authority: set by you, enforced on every run.</p>
+          <h3 className="text-ui font-semibold">The agent&apos;s signing limits</h3>
+          <p className="mt-0.5 text-small text-muted">Like a junior analyst&apos;s authority: set by you, enforced on every run.</p>
         </div>
-        <Link href="/policy" className="shrink-0 text-[13px] text-accent hover:underline">Edit policy</Link>
+        <Link href="/policy" className="shrink-0 text-small text-accent hover:underline">Edit policy</Link>
       </div>
       <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
         {cols.map((c) => (
@@ -60,11 +60,11 @@ export default function SigningLimits({ m }: { m: Mandate }) {
             <div className="flex items-center gap-3">
               <span className={cn("grid h-8 w-8 place-items-center rounded-lg", tone[c.tone].icon)}><c.icon size={16} /></span>
               <div>
-                <div className={cn("text-[14px] font-semibold", tone[c.tone].title)}>{c.title}</div>
-                <div className="text-[12px] text-muted">{c.note}</div>
+                <div className={cn("text-body font-semibold", tone[c.tone].title)}>{c.title}</div>
+                <div className="text-label text-muted">{c.note}</div>
               </div>
             </div>
-            <ul className="mt-4 space-y-2 text-[13.5px] leading-snug text-ink/80">
+            <ul className="mt-4 space-y-2 text-body-sm leading-snug text-ink/80">
               {c.items.map((t) => <li key={t} className="flex gap-2.5"><span className="mt-[8px] h-[3px] w-[3px] shrink-0 rounded-full bg-ink/35" />{t}</li>)}
             </ul>
           </div>

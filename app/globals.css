@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  /* Private-bank desk: navy vault frame, porcelain surfaces, cobalt actions, brass for signatures */
   --color-vault: #0d1625;
   --color-vault-2: #16223a;
   --color-vault-line: #22304a;
@@ -12,8 +11,23 @@
   --color-line: #e3e6eb;
   --color-accent: #2f4fe0;
   --color-accent-soft: #edf0fd;
+  --color-accent-hover: #2643c4;
+  --color-line-strong: #cfd4dc;
+  --color-surface: #fafbfc;
+  --color-parchment: #fbfaf7;
+  --color-slate: #8b95a7;
+  --color-graphite: #4a5058;
   --color-brass: #b8975a;
   --color-brass-soft: #f6f0e4;
+  --color-brass-light: #e2cc9b;
+  --color-brass-dark: #8a6d3b;
+  --color-brass-ink: #7d6334;
+  /* Status and highlight colours tuned for legibility on the navy vault */
+  --color-signal: #7f97ff;
+  --color-signal-soft: #9fb0ff;
+  --color-vault-act: #34d399;
+  --color-vault-need: #f5b04c;
+  --color-vault-block: #f87171;
   --color-act: #11785a;
   --color-act-soft: #e9f5ef;
   --color-need: #b05c0a;
@@ -21,9 +35,20 @@
   --color-block: #bd392b;
   --color-block-soft: #fbecea;
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Newsreader Variable", "Newsreader", Georgia, serif;
   --font-sign: "Newsreader Variable", "Newsreader", Georgia, serif;
+  /* Type scale. No line-heights on purpose: these replace bare px sizes that inherited line-height. */
+  --text-micro: 11px;
+  --text-caption: 11.5px;
+  --text-label: 12px;
+  --text-meta: 12.5px;
+  --text-small: 13px;
+  --text-body-sm: 13.5px;
+  --text-body: 14px;
+  --text-ui: 14.5px;
+  --text-lead: 15px;
+  --text-heading: 28px;
+  --text-title: 34px;
 }
 
 html, body { background: var(--color-paper); color: var(--color-ink); }
@@ -43,19 +68,16 @@ h1, h2, h3 { letter-spacing: -0.018em; }
 .fade-in { animation: cw-fade 240ms ease-out both; }
 @keyframes cw-slide { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .slide-in { animation: cw-slide 220ms ease-out both; }
-.hand { transition: transform 600ms cubic-bezier(.2,.8,.2,1); transform-origin: 50% 50%; }
 
 @keyframes cw-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .rise { animation: cw-rise 420ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes cw-stamp { 0% { opacity: 0; transform: scale(1.8) rotate(-14deg); } 60% { opacity: 1; transform: scale(.94) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
 .stamp { animation: cw-stamp 520ms cubic-bezier(.2,.8,.2,1) both; }
-@keyframes cw-draw { from { stroke-dashoffset: var(--len, 600); } to { stroke-dashoffset: 0; } }
-.draw { stroke-dasharray: var(--len, 600); animation: cw-draw 900ms ease-out both; }
 @keyframes cw-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(47,79,224,.35); } 100% { box-shadow: 0 0 0 10px rgba(47,79,224,0); } }
 .pulse-ring { animation: cw-pulse-ring 1.4s ease-out infinite; }
 @keyframes cw-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .scanline { animation: cw-scan 1.2s linear infinite; }
-.delay-1 { animation-delay: 80ms; } .delay-2 { animation-delay: 160ms; } .delay-3 { animation-delay: 240ms; } .delay-4 { animation-delay: 320ms; } .delay-5 { animation-delay: 400ms; }
+.delay-2 { animation-delay: 160ms; } .delay-3 { animation-delay: 240ms; }
 
 @keyframes cw-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .grow { transform-origin: left; animation: cw-grow 900ms cubic-bezier(.2,.8,.2,1) both; }

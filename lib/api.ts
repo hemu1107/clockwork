@@ -9,8 +9,11 @@ export type Status = { mongo: boolean; youcom: boolean; gemini: boolean; cognee:
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: "no-store", ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = data && typeof data === "object" && "error" in data ? String((data as { error: unknown }).error) : "";
+    throw new Error(msg || `Request failed (${res.status})`);
+  }
   return data as T;
 }
 const post = <T,>(url: string, body?: unknown) => req<T>(url, { method: "POST", body: body ? JSON.stringify(body) : undefined });
