@@ -22,9 +22,10 @@ export default function StressTest({ onClose }: { onClose: () => void }) {
   const ids = { shock: useId(), pct: useId(), head: useId(), text: useId() };
 
   const holdings = portfolio.data?.holdings.map((h) => h.ticker) ?? [];
+  const firstSatellite = portfolio.data?.holdings.find((h) => h.bucket === "satellite")?.ticker;
   const tickers = stocks.data?.map((s) => s.ticker) ?? [];
-  // Defaults: the smallest holding for a shock; the name with a pending buy (else a value-ahead name) for a headline.
-  const shockT = holdings.includes(shockPick) ? shockPick : holdings.at(-1) ?? "";
+  // Defaults: the original satellite holding for a shock; the name with a pending buy (else a value-ahead name) for a headline.
+  const shockT = holdings.includes(shockPick) ? shockPick : firstSatellite ?? holdings.at(-1) ?? "";
   const headT = headPick
     || proposals.data?.find((p) => p.status === "pending" && p.action === "buy")?.ticker
     || stocks.data?.find((s) => s.gap === "value_ahead")?.ticker
