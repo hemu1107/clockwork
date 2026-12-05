@@ -7,6 +7,7 @@ import { api, emitRefresh } from "@/lib/api";
 import { ago, useLive } from "@/lib/hooks/useLive";
 import { Button } from "./ui";
 import StressTest from "./StressTest";
+import { RUN_EVENT, type RunDetail } from "./RunTheater";
 
 const TITLES: Record<string, string> = {
   "/": "Overview",
@@ -17,14 +18,10 @@ const TITLES: Record<string, string> = {
   "/audit": "Audit trail",
 };
 
-export async function runAgent() {
-  const r = await api.scan();
-  const parts = [
-    r.acted.length && `${r.acted.length} acted`,
-    r.proposed.length && `${r.proposed.length} awaiting signature`,
-    r.blocked.length && `${r.blocked.length} blocked`,
-  ].filter(Boolean);
-  toast.success(parts.length ? `Agent run complete · ${parts.join(" · ")}` : "Agent run complete · nothing new");
+export async function runAgent(context?: string) {
+  const promise = api.scan();
+  window.dispatchEvent(new CustomEvent<RunDetail>(RUN_EVENT, { detail: { promise, context } }));
+  await promise;
   emitRefresh();
 }
 

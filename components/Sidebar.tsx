@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenCheck, Briefcase, FileSignature, Home, LayoutList, ScrollText } from "lucide-react";
+import { BookOpenCheck, Briefcase, FileSignature, Home, LayoutList, PlayCircle, ScrollText } from "lucide-react";
 import { api, type Status } from "@/lib/api";
 import { useLive } from "@/lib/hooks/useLive";
 import { cn } from "./ui";
@@ -69,6 +69,9 @@ export default function Sidebar() {
         ))}
       </nav>
 
+      <Link href="/story" className="mx-3 mb-3 flex items-center gap-2 rounded-md px-2.5 py-[7px] text-[13px] text-muted hover:bg-black/[0.04] hover:text-ink">
+        <PlayCircle size={15} strokeWidth={1.8} /> The story
+      </Link>
       {status && <Systems status={status} />}
     </aside>
   );

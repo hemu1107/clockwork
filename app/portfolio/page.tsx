@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { useLive } from "@/lib/hooks/useLive";
 import StockSheet from "@/components/StockSheet";
 import { Card, cn } from "@/components/ui";
+import CountUp from "@/components/CountUp";
 
 export default function PortfolioPage() {
   const { data: p } = useLive(api.portfolio);
@@ -107,7 +108,7 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: 
   return (
     <div className="bg-card px-5 py-4">
       <div className="text-xs text-muted">{label}</div>
-      <div className={cn("num mt-1 text-[20px]", tone === "pos" && "text-act", tone === "neg" && "text-block")}>{value}</div>
+      <div className={cn("num mt-1 text-[20px]", tone === "pos" && "text-act", tone === "neg" && "text-block")}><CountUp value={value} /></div>
       {sub && <div className="text-[11px] text-muted">{sub}</div>}
     </div>
   );

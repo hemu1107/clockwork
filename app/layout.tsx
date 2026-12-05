@@ -3,6 +3,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import Sidebar from "@/components/Sidebar";
 import Topbar from "@/components/Topbar";
+import RunTheater from "@/components/RunTheater";
 
 export const metadata: Metadata = {
   title: "Clockwork",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <main className="flex-1 px-8 py-7">{children}</main>
           </div>
         </div>
+        <RunTheater />
         <Toaster position="bottom-right" richColors closeButton />
       </body>
     </html>

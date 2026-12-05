@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { ago, useLive } from "@/lib/hooks/useLive";
 import ClockDial from "@/components/ClockDial";
 import StockSheet from "@/components/StockSheet";
 import { Card, Empty, TierBadge, cn } from "@/components/ui";
+import SigningLimits from "@/components/SigningLimits";
+import CountUp from "@/components/CountUp";
 
 function greeting() {
   const h = new Date().getHours();
@@ -41,6 +43,7 @@ export default function Overview() {
 
   return (
     <div className="mx-auto max-w-[1180px] space-y-7">
+      <div className="rise">
       <div>
         <h2 className="text-[26px] font-semibold tracking-tight">{greeting()}{firstName && `, ${firstName}`}.</h2>
         <p className="mt-1 text-[15px] text-muted">
@@ -49,6 +52,9 @@ export default function Overview() {
             : <>Nothing needs your signature. The agent is working inside your policy.</>}
         </p>
       </div>
+      </div>
+
+      {mandate && <SigningLimits m={mandate} />}
 
       {/* Health strip */}
       {health && mandate && (
@@ -101,7 +107,7 @@ export default function Overview() {
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+      <div>
         {/* Opportunities */}
         <Card className="overflow-hidden">
           <PanelHead title="Business ahead of price" href="/universe" link="Full universe" />
@@ -122,25 +128,6 @@ export default function Overview() {
           </ul>
         </Card>
 
-        {/* Policy summary */}
-        {mandate && (
-          <Card className="p-5">
-            <div className="flex items-center justify-between">
-              <h3 className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={15} className="text-accent" /> Your Investment Policy</h3>
-              <Link href="/policy" className="text-[13px] text-accent hover:underline">View</Link>
-            </div>
-            <p className="num mt-1 text-xs text-muted">Signed by {mandate.approvedBy} · {new Date(mandate.approvedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
-            <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-              <PolicyRow k="Max position" v={`${mandate.maxPositionPct}%`} />
-              <PolicyRow k="Max sector" v={`${mandate.maxSectorPct}%`} />
-              <PolicyRow k="Review at" v={`−${mandate.reviewDrawdownPct}%`} />
-              <PolicyRow k="Auto-exit at" v={`−${mandate.autoExitDrawdownPct}%`} />
-            </dl>
-            <div className="mt-5 rounded-lg bg-paper p-3.5 text-[13px] leading-relaxed text-ink/80">
-              The agent <b className="font-medium text-act">may reduce risk on its own</b> within these rules. It <b className="font-medium text-need">never adds risk</b> without your signature.
-            </div>
-          </Card>
-        )}
       </div>
 
       <StockSheet ticker={open} onClose={() => setOpen(null)} />
@@ -152,7 +139,7 @@ function Stat({ label, value, sub, warn }: { label: string; value: string; sub?:
   return (
     <div className="bg-card px-5 py-4">
       <div className="text-xs text-muted">{label}</div>
-      <div className={cn("num mt-1 text-[22px]", warn && "text-need")}>{value}</div>
+      <div className={cn("num mt-1 text-[22px]", warn && "text-need")}><CountUp value={value} /></div>
       {sub && <div className="mt-0.5 truncate text-xs text-muted">{sub}</div>}
     </div>
   );

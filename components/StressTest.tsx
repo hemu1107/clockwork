@@ -33,7 +33,7 @@ export default function StressTest({ open, onClose }: { open: boolean; onClose: 
     try {
       await fn();
       toast.message(msg);
-      if (thenScan) await runAgent();
+      if (thenScan) { onClose(); await runAgent(`Stress test · ${msg}`); }
       else emitRefresh();
     } catch (e) {
       toast.error((e as Error).message);

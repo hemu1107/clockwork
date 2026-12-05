@@ -188,6 +188,7 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
   const [reason, setReason] = useState("");
   const [mode, setMode] = useState<"approve" | "reject">("approve");
   const [busy, setBusy] = useState(false);
+  const [stamped, setStamped] = useState<null | "approve" | "reject">(null);
   const ok = name.trim().toLowerCase() === mandate.owner.trim().toLowerCase();
   const policyDate = new Date(mandate.approvedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
@@ -196,6 +197,8 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
     try {
       if (mode === "approve") await api.approve(p.id, name.trim());
       else await api.reject(p.id, name.trim(), reason);
+      setStamped(mode);
+      await new Promise((r) => setTimeout(r, 1500));
       toast.success(mode === "approve" ? `${p.ticker} approved and signed` : `${p.ticker} rejected`);
       emitRefresh();
     } catch (e) {
@@ -206,7 +209,16 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
   };
 
   return (
-    <div className="mt-10 rounded-xl border border-line bg-paper p-6">
+    <div className="relative mt-10 rounded-xl border border-line bg-paper p-6">
+      {stamped && (
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl bg-card/70">
+          <div className={cn("stamp rounded-lg border-[3px] px-6 py-3 text-center", stamped === "approve" ? "border-act text-act" : "border-block text-block")}>
+            <div className="text-2xl font-bold tracking-[0.2em]">{stamped === "approve" ? "APPROVED" : "REJECTED"}</div>
+            <div className="mt-0.5 text-lg italic" style={{ fontFamily: "Georgia, serif" }}>{name.trim()}</div>
+            <div className="num text-[11px] opacity-80">{new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
+          </div>
+        </div>
+      )}
       <div className="flex gap-1 rounded-md border border-line bg-card p-0.5 text-[13px] w-fit">
         {(["approve", "reject"] as const).map((m) => (
           <button key={m} onClick={() => setMode(m)} className={cn("rounded px-3 py-1 capitalize", mode === m ? (m === "approve" ? "bg-accent text-white" : "bg-block text-white") : "text-muted")}>{m}</button>
