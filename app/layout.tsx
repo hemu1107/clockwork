@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "sonner";
 import Sidebar from "@/components/Sidebar";
+import Topbar from "@/components/Topbar";
 
 export const metadata: Metadata = {
-  title: "Clockwork · AI analyst and risk officer",
+  title: "Clockwork",
   description: "It cuts risk on its own. It never adds risk without your name on it.",
 };
 
@@ -23,7 +24,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <div className="flex min-h-screen">
           <Sidebar />
-          <main className="flex-1 min-w-0 px-8 py-7">{children}</main>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Topbar />
+            <main className="flex-1 px-8 py-7">{children}</main>
+          </div>
         </div>
         <Toaster position="bottom-right" richColors closeButton />
       </body>

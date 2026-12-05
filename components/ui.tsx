@@ -12,7 +12,7 @@ export function Button({ variant = "primary", size = "md", className, ...p }:
     <button
       {...p}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer",
+        "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer",
         size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm",
         variant === "primary" && "bg-accent text-white hover:bg-[#172f73]",
         variant === "outline" && "border border-line bg-card hover:bg-paper",
@@ -41,7 +41,7 @@ const TIER: Record<Tier, { label: string; cls: string; dot: string }> = {
 export function TierBadge({ tier, label }: { tier: Tier; label?: string }) {
   const t = TIER[tier];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", t.cls)}>
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium", t.cls)}>
       <span className={cn("h-1.5 w-1.5 rounded-full", t.dot)} />
       {label ?? t.label}
     </span>

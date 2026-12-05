@@ -14,15 +14,15 @@ function arc(cx: number, cy: number, r: number, a0: number, a1: number) {
   return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z`;
 }
 
-export default function ClockDial({ value, price, size = "sm" }: { value: Phase; price: Phase; size?: "sm" | "lg" }) {
+export default function ClockDial({ value, price, size = "sm" }: { value: Phase; price: Phase; size?: "xs" | "sm" | "lg" }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(id);
   }, []);
-  const S = size === "lg" ? 220 : 68;
+  const S = size === "lg" ? 220 : size === "xs" ? 34 : 68;
   const c = S / 2;
-  const r = c - (size === "lg" ? 26 : 4);
+  const r = c - (size === "lg" ? 26 : size === "xs" ? 1.5 : 4);
   const labels = ["1", "2", "3", "4"];
   const names = ["Break", "Value emerging", "Growth", "Euphoria"];
   const vA = mounted ? angleFor(value) : 0;
@@ -50,13 +50,13 @@ export default function ClockDial({ value, price, size = "sm" }: { value: Phase;
         })}
       {/* price hand (gray, shorter) */}
       <g className="hand" style={{ transform: `rotate(${pA}deg)` }}>
-        <line x1={c} y1={c} x2={c} y2={c - r * 0.55} stroke="#9CA3AF" strokeWidth={size === "lg" ? 4 : 2.5} strokeLinecap="round" />
+        <line x1={c} y1={c} x2={c} y2={c - r * 0.55} stroke="#9CA3AF" strokeWidth={size === "lg" ? 4 : size === "xs" ? 2 : 2.5} strokeLinecap="round" />
       </g>
       {/* value hand (blue, longer) */}
       <g className="hand" style={{ transform: `rotate(${vA}deg)` }}>
-        <line x1={c} y1={c} x2={c} y2={c - r * 0.85} stroke="#1E3A8A" strokeWidth={size === "lg" ? 4 : 2.5} strokeLinecap="round" />
+        <line x1={c} y1={c} x2={c} y2={c - r * 0.85} stroke="#1E3A8A" strokeWidth={size === "lg" ? 4 : size === "xs" ? 2 : 2.5} strokeLinecap="round" />
       </g>
-      <circle cx={c} cy={c} r={size === "lg" ? 5 : 2.5} fill="#111827" />
+      <circle cx={c} cy={c} r={size === "lg" ? 5 : size === "xs" ? 1.6 : 2.5} fill="#111827" />
     </svg>
   );
 }

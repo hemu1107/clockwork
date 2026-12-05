@@ -67,12 +67,15 @@ News item shape: `{ title, url, source, date, label: "catalyst"|"red_flag"|"nois
 
 Gemini must return JSON (use a response schema). If Gemini or You.com fails, fall back to a template thesis built from the signals so the demo never breaks.
 
-## Screens
-1. **Clock Board** `/`: header with "Run scan" button and a summary strip (🟢 n acted · 🟡 n need you · 🔴 n blocked). Grid of 20 cards: ticker (mono), name, price, 1D change, mini `<ClockDial>`, phase labels, gap badge. Filter chips: All / Value ahead / Phase 1–4. Click a card → right `Sheet`: value signals (✓/✗/n/a with values), price signals, news list (label pill + source link, "Fetch news" button), agent view.
-2. **Inbox** `/inbox`: proposal memo cards (action + size, thesis, 3 kill signals, sources). "Reject" and "Sign & approve" → `Dialog` that requires typing the owner's full name; the button stays disabled until it matches. Toast on success.
-3. **Portfolio & Mandate** `/portfolio`: holdings table (ticker, bucket, weight, cost, price, drawdown with color only past review threshold), sector exposure bars with a limit marker, Mandate card with sliders, veto keywords, pre-approved actions, and "Approved by X on date".
-4. **Decision Log** `/ledger`: vertical timeline. Title: "Who owns this decision?" Each entry: tier badge (Acted / Needs you / Blocked), ticker, action, rule, owner, approvedBy, timestamp (mono), source links.
-5. **Simulation panel**: collapsible block at the bottom of the sidebar, labeled "Simulation". Shock price (ticker select + % input), inject headline (ticker + text), run scan, reset.
+## Screens (product IA)
+App shell: left sidebar (Workspace: Overview, Approvals · Research: Universe · Fund: Portfolio, Investment Policy, Audit trail) and a top bar (page title, "Paper portfolio" badge, last agent run, **Stress test**, **Run agent**, user chip).
+1. **Overview** `/`: greeting, health strip (invested, largest position vs limit, largest sector vs limit, positions past review line), "Waiting for your signature", agent activity feed, "Business ahead of price" list, policy summary.
+2. **Approvals** `/approvals` (old `/inbox` redirects): two-pane list + memo. Memo shows "Impact if approved" (size, sector before→after vs limit, cash after), thesis, fund memory, kill signals, sources, and a signature block (approve/reject; typed name must match owner).
+3. **Universe** `/universe`: sortable table (company, sector, price, 1D, mini clock, business phase, market phase, signal, off high), search, filters, grid toggle. Row opens the stock sheet with tabs: Signals, News, Decisions.
+4. **Portfolio** `/portfolio`: KPIs (positions, core, satellite, cash, contribution), holdings table with weight bars and drawdown-vs-review/exit bars, sector exposure.
+5. **Investment Policy** `/policy`: policy statement (limits, drawdown rules, agent authority "may do without asking" vs "always requires your signature", prohibited terms), edit → sign.
+6. **Audit trail** `/audit` (old `/ledger` redirects): filterable, searchable table with expandable rows and CSV export.
+7. **Stress test**: top-bar sheet to shock a holding or publish a red-flag headline, then run the agent; clear all scenarios.
 
 ## `<ClockDial>` component
 SVG circle, 4 quadrants labeled 1–4 starting at 12 o'clock clockwise, thin quadrant dividers, quadrant 2 lightly tinted (target zone). Value hand: blue, longer, points to the middle of the value phase quadrant. Price hand: gray, shorter. Sizes: `sm` (cards, 64px) and `lg` (sheet, 200px with labels). Animate hands on mount (300ms ease-out).
