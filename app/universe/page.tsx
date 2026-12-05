@@ -132,7 +132,7 @@ export default function Universe() {
                     <div className="flex items-center gap-2">
                       <span className="num w-12 font-medium">{s.ticker}</span>
                       <span className="max-w-[190px] truncate text-ink/80" title={s.name}>{s.name}</span>
-                      {held.has(s.ticker) && <span className="rounded border border-line px-1 text-[10px] font-medium text-muted">HELD</span>}
+                      {held.has(s.ticker) && <span className="rounded border border-line px-1 text-[11px] font-medium text-muted">Held</span>}
                     </div>
                   </td>
                   <td className="max-w-[150px] truncate whitespace-nowrap px-4 py-2.5 text-muted" title={s.sector}>{s.sector}</td>

@@ -30,7 +30,7 @@ export default function PortfolioPage() {
           <h2 className="text-xl font-semibold tracking-tight">Model portfolio</h2>
           <p className="mt-0.5 text-sm text-muted">Paper positions managed under your Investment Policy.</p>
         </div>
-        <Link href="/policy" className="flex items-center gap-1 text-[13px] text-accent hover:underline">Investment Policy <ArrowRight size={13} /></Link>
+        <Link href="/policy" className="flex items-center gap-1 text-[13px] text-accent hover:underline">Investment Policy</Link>
       </div>
 
       {p && kpis && m && (

@@ -30,8 +30,8 @@ export default function PolicyPage() {
       <article className="rounded-xl border border-line bg-card">
         <header className="flex items-start justify-between gap-6 border-b border-line px-10 py-8">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Investment Policy Statement</div>
-            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight">Model portfolio · paper</h2>
+            <div className="text-[12.5px] font-medium text-muted">Investment Policy Statement</div>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight">Model portfolio (paper)</h2>
             <p className="mt-1 text-sm text-muted">The rules the agent works under. It enforces them on every run and cites them in every decision.</p>
           </div>
           {!editing
@@ -110,9 +110,9 @@ export default function PolicyPage() {
 
         <footer className="flex items-end justify-between gap-6 border-t border-line bg-paper/60 px-10 py-6">
           <div>
-            <div className="text-[11px] font-medium uppercase tracking-wider text-muted">Signed</div>
-            <div className="mt-1 text-2xl italic" style={{ fontFamily: "Georgia, serif" }}>{m.approvedBy}</div>
-            <div className="num mt-0.5 text-xs text-muted">Portfolio Manager · effective {fmtTime(m.approvedAt)}</div>
+            <div className="text-[12.5px] text-muted">Signed</div>
+            <div className="sign mt-1 text-[28px]" >{m.approvedBy}</div>
+            <div className="num mt-0.5 text-xs text-muted">Portfolio Manager, effective {fmtTime(m.approvedAt)}</div>
           </div>
           <div className="text-right text-[12px] text-muted">Owner of record<br /><span className="text-ink/80">{m.owner}</span></div>
         </footer>
@@ -165,9 +165,9 @@ function SignDialog({ owner, onClose, onSign }: { owner: string; onClose: () => 
   return (
     <Dialog open onClose={onClose} title="Sign policy changes">
       <p className="text-sm text-muted">The agent will follow the new policy from its next run. Your signature becomes the policy&apos;s approval of record.</p>
-      <label className="mt-5 block text-[11px] font-medium uppercase tracking-wider text-muted">Signature · type {owner}</label>
+      <label className="mt-5 block text-[12.5px] text-muted">Sign as {owner}</label>
       <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={owner}
-        className="mt-1 h-11 w-full border-0 border-b border-ink/40 bg-transparent px-1 text-xl italic outline-none focus:border-accent" style={{ fontFamily: "Georgia, serif" }} />
+        className="mt-1 h-11 w-full border-0 border-b border-ink/40 bg-transparent px-1 sign text-[22px] outline-none focus:border-accent"  />
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>Cancel</Button>
         <Button disabled={!ok || busy} onClick={async () => { setBusy(true); try { await onSign(name.trim()); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } }}>Sign</Button>

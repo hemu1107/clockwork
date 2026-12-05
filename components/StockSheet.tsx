@@ -79,7 +79,7 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
                   <GapBadge gap={stock.gap} />
                 </div>
                 <h2 className="mt-1 text-xl font-semibold leading-tight">{stock.name}</h2>
-                <p className="text-sm text-muted">{stock.sector}{stock.industry ? ` · ${stock.industry}` : ""}</p>
+                <p className="text-sm text-muted">{stock.sector}{stock.industry ? `, ${stock.industry}` : ""}</p>
                 <div className="mt-3 flex items-baseline gap-3">
                   <span className="num text-2xl">${stock.price.toFixed(2)}</span>
                   <span className={cn("num text-sm", stock.change1d >= 0 ? "text-act" : "text-block")}>
@@ -91,7 +91,7 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
               <ClockDial value={stock.valueClock.phase} price={stock.priceClock.phase} />
             </div>
             <div className="mt-5 rounded-lg bg-paper p-4">
-              <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Agent view</div>
+              <div className="mb-1 text-[12.5px] font-medium text-muted">Agent view</div>
               <p className="text-[14px] leading-relaxed">{agentView(stock)}</p>
             </div>
           </header>
@@ -111,13 +111,13 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
                 <div className="flex justify-center"><div className="flex flex-col items-center gap-3"><ClockDial value={stock.valueClock.phase} price={stock.priceClock.phase} size="lg" /><DialLegend /></div></div>
                 <section>
                   <h3 className="mb-1 flex items-center justify-between text-sm font-semibold">
-                    Value clock · the business <span className="font-normal text-muted">{stock.valueClock.phaseName} · {stock.valueClock.score}/5</span>
+                    The business <span className="font-normal text-muted">{stock.valueClock.phaseName}, {stock.valueClock.score} of 5 signals</span>
                   </h3>
                   <div className="divide-y divide-line">{stock.valueClock.signals.map((s) => <SignalRow key={s.key} s={s} />)}</div>
                 </section>
                 <section>
                   <h3 className="mb-1 flex items-center justify-between text-sm font-semibold">
-                    Price clock · the market <span className="font-normal text-muted">{stock.priceClock.phaseName}</span>
+                    The market <span className="font-normal text-muted">{stock.priceClock.phaseName}</span>
                   </h3>
                   <div className="divide-y divide-line">{stock.priceClock.signals.map((s) => <SignalRow key={s.key} s={s} />)}</div>
                 </section>
@@ -138,7 +138,7 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
                       <li key={i} className="rounded-lg border border-line p-3.5">
                         <div className="mb-1 flex items-center gap-2">
                           <NewsPill label={n.label} />
-                          <span className="text-[11px] text-muted">{n.source}{n.date ? ` · ${new Date(n.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}{n.simulated && " · stress test"}</span>
+                          <span className="text-[11px] text-muted">{n.source}{n.date ? `, ${new Date(n.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : ""}{n.simulated && ", stress test"}</span>
                         </div>
                         {n.url && n.url.startsWith("http") ? (
                           <a href={n.url} target="_blank" rel="noreferrer" className="group flex items-start gap-1 text-sm font-medium hover:text-accent">

@@ -1,72 +1,141 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Phase } from "@/lib/types";
 
-// Four phases around the face, clockwise from 12 o'clock:
-// 1 Break · 2 Value emerging (target zone, tinted) · 3 Growth · 4 Euphoria.
-// Blue hand = value clock (business reality). Gray hand = price clock (market behaviour).
-const angleFor = (p: Phase) => (p - 1) * 90 + 45; // middle of each quadrant, degrees from 12 o'clock
+// The brand instrument. A four-phase dial read clockwise from twelve:
+// I Break, II Value emerging (the target sector), III Growth, IV Euphoria.
+// Blued-steel hand = the business (value clock). Graphite hand = the market (price clock).
 
-function arc(cx: number, cy: number, r: number, a0: number, a1: number) {
-  const rad = (a: number) => ((a - 90) * Math.PI) / 180;
-  const x0 = cx + r * Math.cos(rad(a0)), y0 = cy + r * Math.sin(rad(a0));
-  const x1 = cx + r * Math.cos(rad(a1)), y1 = cy + r * Math.sin(rad(a1));
-  return `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z`;
+type Size = "xs" | "sm" | "lg" | "hero";
+const PX: Record<Size, number> = { xs: 34, sm: 68, lg: 232, hero: 420 };
+const NUMERALS = ["I", "II", "III", "IV"];
+const NAMES = ["Break", "Value emerging", "Growth", "Euphoria"];
+
+export const phaseAngle = (p: Phase) => (p - 1) * 90 + 45;
+
+function polar(c: number, r: number, deg: number) {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [c + r * Math.cos(a), c + r * Math.sin(a)] as const;
 }
 
-export default function ClockDial({ value, price, size = "sm" }: { value: Phase; price: Phase; size?: "xs" | "sm" | "lg" }) {
-  const [mounted, setMounted] = useState(false);
+function sector(c: number, r: number, a0: number, a1: number) {
+  const [x0, y0] = polar(c, r, a0);
+  const [x1, y1] = polar(c, r, a1);
+  return `M ${c} ${c} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z`;
+}
+
+/** A tapered hand pointing at 12 o'clock, rotated by CSS. */
+function handPath(c: number, len: number, base: number, tail: number) {
+  return `M ${c - base} ${c + tail} L ${c - base * 0.35} ${c - len} L ${c} ${c - len - base * 0.9} L ${c + base * 0.35} ${c - len} L ${c + base} ${c + tail} Z`;
+}
+
+export default function ClockDial({ value, price, size = "sm", animate = true }: { value: Phase; price: Phase; size?: Size; animate?: boolean }) {
+  const uid = useId().replace(/:/g, "");
+  const [mounted, setMounted] = useState(!animate);
   useEffect(() => {
+    if (!animate) return;
     const id = requestAnimationFrame(() => setMounted(true));
     return () => cancelAnimationFrame(id);
-  }, []);
-  const S = size === "lg" ? 220 : size === "xs" ? 34 : 68;
+  }, [animate]);
+
+  const S = PX[size];
   const c = S / 2;
-  const r = c - (size === "lg" ? 26 : size === "xs" ? 1.5 : 4);
-  const labels = ["1", "2", "3", "4"];
-  const names = ["Break", "Value emerging", "Growth", "Euphoria"];
-  const vA = mounted ? angleFor(value) : 0;
-  const pA = mounted ? angleFor(price) : 0;
+  const big = size === "lg" || size === "hero";
+  const hero = size === "hero";
+  const r = big ? c - (hero ? 46 : 30) : c - 1.5;
+  // When both clocks read the same phase, splay the hands so neither hides the other.
+  const splay = value === price ? (big ? 11 : 14) : 0;
+  const vA = mounted ? phaseAngle(value) + splay : -40;
+  const pA = mounted ? phaseAngle(price) - splay : -40;
+  const ahead = value > price;
+  const handT = "transform 1100ms cubic-bezier(.22,1.2,.36,1)";
 
   return (
-    <svg width={S} height={S} viewBox={`0 0 ${S} ${S}`} role="img" aria-label={`Value phase ${value}, price phase ${price}`}>
-      <circle cx={c} cy={c} r={r} fill="#fff" stroke="#E5E7EB" />
-      <path d={arc(c, c, r, 90, 180)} fill="#EEF2FF" />
-      {[0, 90, 180, 270].map((a) => {
-        const rad = ((a - 90) * Math.PI) / 180;
-        return <line key={a} x1={c} y1={c} x2={c + r * Math.cos(rad)} y2={c + r * Math.sin(rad)} stroke="#E5E7EB" />;
+    <svg width={S} height={S} viewBox={`0 0 ${S} ${S}`} role="img" className="shrink-0 overflow-visible"
+      aria-label={`Business in phase ${value} (${NAMES[value - 1]}), market in phase ${price} (${NAMES[price - 1]})`}>
+      <defs>
+        <radialGradient id={`face-${uid}`} cx="50%" cy="40%" r="68%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#eef0ec" />
+        </radialGradient>
+        <linearGradient id={`blued-${uid}`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#172a7a" />
+          <stop offset="50%" stopColor="#3b5bd2" />
+          <stop offset="100%" stopColor="#172a7a" />
+        </linearGradient>
+      </defs>
+
+      {big && <circle cx={c} cy={c} r={r + (hero ? 14 : 9)} fill="none" stroke="#d6d9d3" strokeWidth={hero ? 1.5 : 1} />}
+      <circle cx={c} cy={c} r={r} fill={big ? `url(#face-${uid})` : "#fff"} stroke={big ? "#c6cac3" : "#dcdfda"} strokeWidth={big ? 1.25 : 1} />
+
+      <path d={sector(c, r, 90, 180)} fill={ahead ? "#2440a817" : "#2440a80c"} style={{ transition: "fill 600ms" }} />
+
+      {big && Array.from({ length: 60 }).map((_, i) => {
+        const major = i % 15 === 0;
+        const mid = i % 5 === 0;
+        const inner = r - (major ? (hero ? 16 : 11) : mid ? (hero ? 10 : 7) : (hero ? 5 : 3.5));
+        const [x0, y0] = polar(c, inner, i * 6);
+        const [x1, y1] = polar(c, r - 2, i * 6);
+        return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={major ? "#1b1f24" : "#9aa09a"} strokeWidth={major ? 1.6 : mid ? 1 : 0.6} />;
       })}
-      {size === "lg" &&
-        labels.map((l, i) => {
-          const a = ((i * 90 + 45 - 90) * Math.PI) / 180;
-          const lx = c + (r + 14) * Math.cos(a), ly = c + (r + 14) * Math.sin(a);
-          const ix = c + r * 0.62 * Math.cos(a), iy = c + r * 0.62 * Math.sin(a);
-          return (
-            <g key={l}>
-              <text x={lx} y={ly + 4} textAnchor="middle" fontSize="11" fill="#6B7280" className="num">{l}</text>
-              <text x={ix} y={iy + 3} textAnchor="middle" fontSize="9.5" fill="#9CA3AF">{names[i]}</text>
-            </g>
-          );
-        })}
-      {/* price hand (gray, shorter) */}
-      <g className="hand" style={{ transform: `rotate(${pA}deg)` }}>
-        <line x1={c} y1={c} x2={c} y2={c - r * 0.55} stroke="#9CA3AF" strokeWidth={size === "lg" ? 4 : size === "xs" ? 2 : 2.5} strokeLinecap="round" />
+      {!big && [0, 90, 180, 270].map((a) => {
+        const [x0, y0] = polar(c, r * 0.72, a);
+        const [x1, y1] = polar(c, r, a);
+        return <line key={a} x1={x0} y1={y0} x2={x1} y2={y1} stroke="#c6cac3" strokeWidth="1" />;
+      })}
+
+      {big && NUMERALS.map((n, k) => {
+        const [x, y] = polar(c, r + (hero ? 30 : 19), k * 90 + 45);
+        return <text key={n} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={hero ? 19 : 13}
+          fontFamily="var(--font-sign)" fill={k === 1 ? "#2440a8" : "#5f6670"}>{n}</text>;
+      })}
+
+      {/* Phase names engraved along the chapter ring; bottom names run the other way so they read upright. */}
+      {big && NAMES.map((name, k) => {
+        const fs = hero ? 12 : 8.5;
+        const top = k === 0 || k === 3;
+        const R = top ? r - (hero ? 32 : 24) : r - (hero ? 32 : 24) + fs * 0.78;
+        const a0 = k * 90 + 6, a1 = k * 90 + 84;
+        const [x0, y0] = polar(c, R, top ? a0 : a1);
+        const [x1, y1] = polar(c, R, top ? a1 : a0);
+        const id = `ring-${uid}-${k}`;
+        return (
+          <g key={name}>
+            <path id={id} d={`M ${x0} ${y0} A ${R} ${R} 0 0 ${top ? 1 : 0} ${x1} ${y1}`} fill="none" />
+            <text fontSize={fs} letterSpacing={hero ? 0.6 : 0.3} fill={k === 1 ? "#2440a8" : "#8a9089"} fontWeight={k === 1 ? 600 : 450}>
+              <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">{name}</textPath>
+            </text>
+          </g>
+        );
+      })}
+
+      <g style={{ transform: `rotate(${pA}deg)`, transformOrigin: `${c}px ${c}px`, transition: handT }}>
+        {big
+          ? <path d={handPath(c, r * (hero ? 0.48 : 0.42), hero ? 6 : 4, hero ? 22 : 14)} fill="#4a5058" />
+          : <line x1={c} y1={c} x2={c} y2={c - r * 0.55} stroke="#8f958f" strokeWidth={size === "xs" ? 2 : 2.5} strokeLinecap="round" />}
       </g>
-      {/* value hand (blue, longer) */}
-      <g className="hand" style={{ transform: `rotate(${vA}deg)` }}>
-        <line x1={c} y1={c} x2={c} y2={c - r * 0.85} stroke="#1E3A8A" strokeWidth={size === "lg" ? 4 : size === "xs" ? 2 : 2.5} strokeLinecap="round" />
+
+      <g style={{ transform: `rotate(${vA}deg)`, transformOrigin: `${c}px ${c}px`, transition: handT, transitionDelay: "90ms" }}>
+        {big ? (
+          <>
+            <path d={handPath(c, r * (hero ? 0.74 : 0.62), hero ? 5 : 3.4, hero ? 30 : 18)} fill={`url(#blued-${uid})`} />
+            <circle cx={c} cy={c - r * (hero ? 0.56 : 0.47)} r={hero ? 3.2 : 2.2} fill="#f7f8fb" stroke="#172a7a" strokeWidth="0.8" />
+          </>
+        ) : <line x1={c} y1={c} x2={c} y2={c - r * 0.86} stroke="#2440a8" strokeWidth={size === "xs" ? 2 : 2.5} strokeLinecap="round" />}
       </g>
-      <circle cx={c} cy={c} r={size === "lg" ? 5 : size === "xs" ? 1.6 : 2.5} fill="#111827" />
+
+      <circle cx={c} cy={c} r={big ? (hero ? 9 : 6) : size === "xs" ? 1.8 : 2.6} fill="#1b1f24" />
+      {big && <circle cx={c} cy={c} r={hero ? 3 : 2} fill="#c6cac3" />}
     </svg>
   );
 }
 
 export function DialLegend() {
   return (
-    <div className="flex items-center gap-4 text-xs text-muted">
-      <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-accent" /> Value clock (business)</span>
-      <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded bg-[#9CA3AF]" /> Price clock (market)</span>
-      <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-accent-soft border border-line" /> Phase 2 target zone</span>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px] text-muted">
+      <span className="flex items-center gap-2"><span className="h-[3px] w-5 rounded-full bg-accent" /> Business</span>
+      <span className="flex items-center gap-2"><span className="h-[3px] w-4 rounded-full bg-[#4a5058]" /> Market</span>
+      <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm border border-line bg-accent-soft" /> Phase II, where the agent looks</span>
     </div>
   );
 }

@@ -7,8 +7,8 @@ export function GapBadge({ gap, compact }: { gap: Gap; compact?: boolean }) {
   if (gap === "value_ahead")
     return <span className="whitespace-nowrap rounded-full bg-accent px-2 py-0.5 text-[11px] font-medium text-white">{compact ? "Value ahead" : "Value ahead of price"}</span>;
   if (gap === "price_ahead")
-    return <span className="whitespace-nowrap rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium text-muted">{compact ? "Price ahead" : "Price ahead of value"}</span>;
-  return <span className="whitespace-nowrap rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-medium text-muted">In step</span>;
+    return <span className="whitespace-nowrap rounded-full bg-black/5 px-2 py-0.5 text-[12.5px] text-muted">{compact ? "Price ahead" : "Price ahead of value"}</span>;
+  return <span className="whitespace-nowrap rounded-full bg-black/5 px-2 py-0.5 text-[12.5px] text-muted">In step</span>;
 }
 
 export default function StockCard({ s, held, onClick }: { s: Stock; held: boolean; onClick: () => void }) {
@@ -18,7 +18,7 @@ export default function StockCard({ s, held, onClick }: { s: Stock; held: boolea
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="num text-[15px] font-medium">{s.ticker}</span>
-            {held && <span className="rounded border border-line px-1.5 text-[10px] text-muted">HELD</span>}
+            {held && <span className="rounded border border-line px-1.5 text-[11px] text-muted">Held</span>}
           </div>
           <p className="truncate text-[13px] text-muted">{s.name}</p>
           <div className="mt-2 flex items-baseline gap-2">
@@ -32,7 +32,7 @@ export default function StockCard({ s, held, onClick }: { s: Stock; held: boolea
       </div>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 text-[12px]">
         <span className="whitespace-nowrap text-muted">
-          Value <b className="font-medium text-accent">P{s.valueClock.phase}</b> · Price <b className="font-medium text-ink/70">P{s.priceClock.phase}</b>
+          Business <b className="font-medium text-accent">{s.valueClock.phaseName}</b>, market <b className="font-medium text-ink/70">{s.priceClock.phaseName}</b>
         </span>
         <GapBadge gap={s.gap} compact />
       </div>

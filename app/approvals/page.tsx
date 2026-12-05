@@ -104,16 +104,16 @@ function Memo({ p, mandate, portfolio, stock }: { p: Proposal; mandate: Mandate 
 
   return (
     <article className="mx-auto max-w-[760px] px-10 py-8">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-        {p.action === "review" ? "Position review" : "Investment proposal"} · {date}
+      <div className="text-[12.5px] font-medium text-muted">
+        {p.action === "review" ? "Position review" : "Investment proposal"}, {date}
       </div>
       <div className="mt-2 flex items-start gap-5">
         <div className="min-w-0 flex-1">
           <h2 className="text-2xl font-semibold tracking-tight">
             {p.action === "review" ? `Review ${p.ticker}` : `Buy ${p.ticker}`}
-            {p.action !== "review" && <span className="text-muted"> · {p.sizePct}% {p.bucket}</span>}
+            {p.action !== "review" && <span className="text-muted"> as a {p.sizePct}% {p.bucket}</span>}
           </h2>
-          <p className="mt-0.5 text-sm text-muted">{stock?.name} · {stock?.sector}</p>
+          <p className="mt-0.5 text-sm text-muted">{stock?.name}, {stock?.sector}</p>
         </div>
         {stock && <ClockDial value={stock.valueClock.phase} price={stock.priceClock.phase} />}
       </div>
@@ -173,7 +173,7 @@ function Memo({ p, mandate, portfolio, stock }: { p: Proposal; mandate: Mandate 
           <div className={cn("mt-10 rounded-lg border p-5", p.status === "approved" ? "border-[#bbf7d0] bg-act-soft" : "border-[#fecaca] bg-block-soft")}>
             <div className={cn("text-sm font-semibold", p.status === "approved" ? "text-act" : "text-block")}>{p.status === "approved" ? "Approved" : "Rejected"}</div>
             <div className="mt-1 text-sm">
-              <span style={{ fontFamily: "Georgia, serif" }} className="text-lg italic">{p.decidedBy}</span>
+              <span  className="sign text-xl">{p.decidedBy}</span>
               <span className="num ml-3 text-xs text-muted">{p.decidedAt && fmtTime(p.decidedAt)}</span>
             </div>
             {p.reason && <p className="mt-2 text-sm text-ink/80">{p.reason}</p>}
@@ -214,7 +214,7 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl bg-card/70">
           <div className={cn("stamp rounded-lg border-[3px] px-6 py-3 text-center", stamped === "approve" ? "border-act text-act" : "border-block text-block")}>
             <div className="text-2xl font-bold tracking-[0.2em]">{stamped === "approve" ? "APPROVED" : "REJECTED"}</div>
-            <div className="mt-0.5 text-lg italic" style={{ fontFamily: "Georgia, serif" }}>{name.trim()}</div>
+            <div className="mt-0.5 sign text-xl" >{name.trim()}</div>
             <div className="num text-[11px] opacity-80">{new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
           </div>
         </div>
@@ -235,10 +235,10 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
       )}
       <div className="mt-5 flex items-end gap-4">
         <label className="flex-1">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Signature · type {mandate.owner}</span>
+          <span className="text-[12.5px] text-muted">Sign as {mandate.owner}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={mandate.owner}
-            className="mt-1 h-11 w-full border-0 border-b border-ink/40 bg-transparent px-1 text-xl italic outline-none focus:border-accent"
-            style={{ fontFamily: "Georgia, serif" }} />
+            className="mt-1 h-11 w-full border-0 border-b border-ink/40 bg-transparent px-1 sign text-[22px] outline-none focus:border-accent"
+             />
         </label>
         <Button variant={mode === "approve" ? "primary" : "danger"} disabled={!ok || busy} onClick={submit} className="h-10 px-5">
           {busy && <Loader2 size={14} className="animate-spin" />}{mode === "approve" ? "Sign & approve" : "Sign & reject"}
@@ -251,7 +251,7 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
 function Section({ title, children, icon, aside }: { title: string; children: React.ReactNode; icon?: React.ReactNode; aside?: React.ReactNode }) {
   return (
     <section className="mt-8">
-      <h3 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
+      <h3 className="mb-2.5 flex items-center gap-1.5 text-[12.5px] font-medium text-muted">
         {icon}{title}<span className="ml-auto">{aside}</span>
       </h3>
       {children}

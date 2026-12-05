@@ -48,7 +48,7 @@ export default function Sidebar() {
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {NAV.map((g) => (
           <div key={g.group}>
-            <div className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted/80">{g.group}</div>
+            <div className="px-2.5 pb-1.5 text-[12.5px] text-muted/80">{g.group}</div>
             <div className="space-y-0.5">
               {g.items.map(({ href, label, icon: Icon, badge }) => {
                 const active = href === "/" ? path === "/" : path.startsWith(href);
@@ -79,10 +79,10 @@ export default function Sidebar() {
 
 function Systems({ status }: { status: Status }) {
   const rows: [string, boolean][] = [
-    ["Data · MongoDB", status.mongo],
-    ["News · You.com", status.youcom],
-    ["Analyst · Gemini", status.gemini],
-    ["Memory · Cognee", status.cognee],
+    ["Data (MongoDB)", status.mongo],
+    ["News (You.com)", status.youcom],
+    ["Analyst (Gemini)", status.gemini],
+    ["Memory (Cognee)", status.cognee],
   ];
   const core = rows.slice(0, 3).every(([, v]) => v);
   return (

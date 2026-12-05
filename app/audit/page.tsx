@@ -79,7 +79,7 @@ export default function AuditPage() {
                   <td className="num px-4 py-2.5 font-medium">{e.ticker}</td>
                   <td className="whitespace-nowrap px-4 py-2.5">{e.action}</td>
                   <td className="max-w-[420px] truncate px-4 py-2.5 text-ink/75" title={e.rule}>{e.rule}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5">{e.approvedBy || e.owner}{e.tier === "act" && <span className="text-muted"> · pre-approved</span>}{e.tier === "propose" && <span className="text-muted"> · to sign</span>}{e.tier === "sign" && <span className="text-muted"> · signed</span>}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5">{e.approvedBy || e.owner}{e.tier === "act" && <span className="text-muted">, pre-approved</span>}{e.tier === "propose" && <span className="text-muted">, to sign</span>}{e.tier === "sign" && <span className="text-muted">, signed</span>}</td>
                 </tr>
                 {open === e.id && (
                   <tr className="border-b border-line bg-paper/50">
@@ -88,7 +88,7 @@ export default function AuditPage() {
                       <dl className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-[120px_1fr]">
                         <dt className="text-muted">Rule</dt><dd>{e.rule}</dd>
                         <dt className="text-muted">Detail</dt><dd className="text-ink/80">{e.detail}</dd>
-                        <dt className="text-muted">Owner</dt><dd>{e.owner}{e.approvedBy && e.approvedBy !== e.owner ? ` · signed by ${e.approvedBy}` : ""}</dd>
+                        <dt className="text-muted">Owner</dt><dd>{e.owner}{e.approvedBy && e.approvedBy !== e.owner ? `, signed by ${e.approvedBy}` : ""}</dd>
                         <dt className="text-muted">Record ID</dt><dd className="num text-muted">{e.id}</dd>
                         {e.sources.length > 0 && <><dt className="text-muted">Sources</dt><dd className="space-y-1">{e.sources.map((s, i) => s.url.startsWith("http")
                           ? <a key={i} href={s.url} target="_blank" rel="noreferrer" className="flex items-start gap-1 text-accent hover:underline">{s.title}<ExternalLink size={11} className="mt-1 shrink-0" /></a>

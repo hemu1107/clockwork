@@ -72,7 +72,7 @@ export default function RunTheater() {
           <div className="flex items-center gap-3">
             <span className={cn("grid h-9 w-9 place-items-center rounded-full bg-paper", !done && "pulse-ring")}><Logo size={22} /></span>
             <div className="flex-1">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">{context ?? "Agent run"}</div>
+              <div className="text-[12.5px] font-medium text-muted">{context ?? "Agent run"}</div>
               <div className="text-[17px] font-semibold">{error ? "The run hit a problem" : done ? "Run complete" : "Clockwork is working…"}</div>
             </div>
             {(done || error) && <button onClick={() => setOpen(false)} className="rounded-md p-1.5 text-muted hover:bg-black/5"><X size={18} /></button>}

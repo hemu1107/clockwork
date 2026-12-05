@@ -59,10 +59,10 @@ export default function Overview() {
       {/* Health strip */}
       {health && mandate && (
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
-          <Stat label="Invested" value={`${health.invested.toFixed(0)}%`} sub={`${portfolio!.cashPct}% cash · ${portfolio!.holdings.length} positions`} />
-          <Stat label="Largest position" value={health.largest ? `${health.largest.weightPct}%` : "–"} sub={health.largest ? `${health.largest.ticker} · limit ${mandate.maxPositionPct}%` : ""}
+          <Stat label="Invested" value={`${health.invested.toFixed(0)}%`} sub={`${portfolio!.holdings.length} positions, ${portfolio!.cashPct}% cash`} />
+          <Stat label="Largest position" value={health.largest ? `${health.largest.weightPct}%` : "–"} sub={health.largest ? `${health.largest.ticker}, limit ${mandate.maxPositionPct}%` : ""}
             warn={!!health.largest && health.largest.weightPct > mandate.maxPositionPct} />
-          <Stat label="Largest sector" value={health.topSector ? `${health.topSector[1]}%` : "–"} sub={health.topSector ? `${health.topSector[0]} · limit ${mandate.maxSectorPct}%` : ""}
+          <Stat label="Largest sector" value={health.topSector ? `${health.topSector[1]}%` : "–"} sub={health.topSector ? `${health.topSector[0]}, limit ${mandate.maxSectorPct}%` : ""}
             warn={!!health.topSector && health.topSector[1] > mandate.maxSectorPct * 0.9} />
           <Stat label="Past review line" value={String(health.watch.length)} sub={health.watch.length ? health.watch.map((h) => h.ticker).join(", ") : `None below −${mandate.reviewDrawdownPct}%`}
             warn={health.watch.length > 0} />
@@ -80,7 +80,7 @@ export default function Overview() {
                 <Link href={`/approvals?id=${p.id}`} className="flex items-start gap-4 px-5 py-4 transition hover:bg-paper">
                   <span className="num mt-0.5 w-12 shrink-0 font-medium">{p.ticker}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium">{p.action === "review" ? "Thesis review required" : `Buy ${p.sizePct}% · ${p.bucket}`}</div>
+                    <div className="text-sm font-medium">{p.action === "review" ? "Thesis review required" : `Buy ${p.sizePct}% as ${p.bucket}`}</div>
                     <p className="mt-0.5 line-clamp-2 text-[13px] text-muted">{p.thesis}</p>
                   </div>
                   <span className="num shrink-0 text-xs text-muted">{ago(p.createdAt)}</span>
@@ -118,7 +118,7 @@ export default function Overview() {
                   <ClockDial value={s.valueClock.phase} price={s.priceClock.phase} size="xs" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2"><span className="num font-medium">{s.ticker}</span><span className="truncate text-[13px] text-muted">{s.name}</span></div>
-                    <div className="text-xs text-muted">Business: {s.valueClock.phaseName} · Market: {s.priceClock.phaseName}</div>
+                    <div className="text-xs text-muted">Business {s.valueClock.phaseName.toLowerCase()}, market {s.priceClock.phaseName.toLowerCase()}</div>
                   </div>
                   <span className="num text-[13px] text-muted">−{s.priceClock.drawdownPct.toFixed(1)}% from high</span>
                 </button>
@@ -149,7 +149,7 @@ function PanelHead({ title, href, link }: { title: string; href: string; link: s
   return (
     <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
       <h3 className="text-sm font-semibold">{title}</h3>
-      <Link href={href} className="flex items-center gap-1 text-[13px] text-accent hover:underline">{link} <ArrowRight size={13} /></Link>
+      <Link href={href} className="flex items-center gap-1 text-[13px] text-accent hover:underline">{link}</Link>
     </div>
   );
 }

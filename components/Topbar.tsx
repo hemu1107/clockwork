@@ -50,7 +50,7 @@ export default function Topbar() {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-line bg-paper/90 px-8 backdrop-blur">
       <h1 className="whitespace-nowrap text-[15px] font-semibold">{title}</h1>
-      <span className="hidden whitespace-nowrap rounded border border-line bg-card px-1.5 py-0.5 text-[10.5px] font-medium uppercase tracking-wider text-muted sm:inline">Paper portfolio</span>
+      <span className="hidden whitespace-nowrap rounded border border-line bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-muted sm:inline">Paper portfolio</span>
 
       <div className="ml-auto flex items-center gap-2">
         <span className="mr-2 hidden items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted xl:flex">
