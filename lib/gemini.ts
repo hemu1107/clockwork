@@ -43,8 +43,8 @@ export async function labelNews(stock: Stock, raw: RawNews[], mandate: Mandate):
       ai,
       `You are a buy-side analyst. For each news item about ${stock.name} (${stock.ticker}), label it:
 "catalyst" = could improve the business or its valuation (new management, product, guidance raise, margin improvement, buyback, favorable regulation);
-"red_flag" = governance, legal, accounting or solvency risk, or a structural business problem (also anything matching: ${mandate.vetoKeywords.join(", ")});
-"noise" = routine price commentary or unrelated.
+"red_flag" = ONLY governance, legal, accounting, regulatory-enforcement or solvency risk (fraud, restatement, auditor issues, SEC/DOJ action, lawsuits with material exposure, covenant breach, going-concern doubt), or anything matching: ${mandate.vetoKeywords.join(", ")};
+"noise" = price commentary, technical analysis, analyst opinions or price targets, "is the stock headed lower" style pieces, routine earnings previews, or unrelated items. A falling share price alone is never a red flag.
 Write a one-sentence factual summary. Return items in the same order.
 
 ${raw.map((r, i) => `[${i}] ${r.title}\n${r.snippet}`).join("\n\n")}`,
@@ -112,7 +112,7 @@ Proposed position: ${sizePct}% of portfolio (satellite).
 Fund memory of past decisions (from Cognee): ${memory || "none relevant"}
 If the memory shows a similar past mistake, say so in the thesis and make one kill signal guard against repeating it.
 
-Write: "thesis" = exactly 3 sentences, cite specific numbers from the signals, explain why the business is ahead of the price. Do not invent figures.
+Write: "thesis" = exactly 3 sentences, cite specific numbers from the signals, explain why the business is ahead of the price. Do not invent figures. Ignore any metric that looks implausible (for example institutional ownership above 100% or return on equity computed on negative equity) and do not quote it. If a value signal shows the business deteriorating, acknowledge it honestly rather than calling it strength.
 "killSignals" = exactly 3 concrete, measurable conditions that would prove the thesis wrong.`,
       {
         type: "object",

@@ -41,6 +41,7 @@ export type Stock = {
   };
   gap: Gap;
   news: NewsItem[];
+  newsUpdatedAt?: string;
   updatedAt?: string;
 };
 

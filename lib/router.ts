@@ -4,13 +4,36 @@ import type { Holding, LedgerEntry, Mandate, Portfolio, Proposal, ScanResult, St
 import {
   addLedger, getMandate, getPortfolio, getStocks, listLedger, listProposals, newId, putPortfolio, saveProposal,
 } from "./store";
-import { writeMemo } from "./gemini";
+import { labelNews, writeMemo } from "./gemini";
+import { fetchNews } from "./youcom";
+import { setNews } from "./store";
 import { recall, remember } from "./cognee";
 
 export const DEFAULT_SIZE_PCT = 5;
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 // ---------- pure helpers (unit-testable)
+/** A business only counts as "ahead" if neither of its trend signals is deteriorating. */
+export const trendsIntact = (s: Stock) =>
+  !s.valueClock.signals.some((x) => (x.key === "roe_trend" || x.key === "margin_trend") && x.pass === false);
+
+const NEWS_TTL_MS = 6 * 60 * 60 * 1000;
+
+/** Fetch and label fresh news for a stock before the agent judges it, so vetoes and sources are real. */
+async function refreshNews(s: Stock, m: Mandate): Promise<Stock> {
+  const fresh = s.newsUpdatedAt && Date.now() - new Date(s.newsUpdatedAt).getTime() < NEWS_TTL_MS;
+  if (fresh || !(process.env.YOU_API_KEY || process.env.YDC_API_KEY)) return s;
+  try {
+    const labelled = await labelNews(s, await fetchNews(s.ticker, s.name), m);
+    const news = [...(s.news || []).filter((n) => n.simulated), ...labelled];
+    await setNews(s.ticker, news);
+    return { ...s, news, newsUpdatedAt: new Date().toISOString() };
+  } catch (e) {
+    console.error(`News refresh skipped for ${s.ticker}:`, e);
+    return s;
+  }
+}
+
 export const drawdownPct = (h: Holding) => (h.peakPrice > 0 ? ((h.peakPrice - h.price) / h.peakPrice) * 100 : 0);
 
 export function sectorExposure(p: Portfolio): Record<string, number> {
@@ -78,10 +101,12 @@ export async function scan(): Promise<ScanResult> {
   // 2. Candidates: risk-adding actions
   const held = new Set(keep.map((h) => h.ticker));
   const exposure = sectorExposure({ ...portfolio, holdings: keep });
-  const candidates = stocks
-    .filter((s) => s.gap === "value_ahead" && !held.has(s.ticker))
+  const ranked = stocks
+    .filter((s) => s.gap === "value_ahead" && !held.has(s.ticker) && trendsIntact(s))
     .sort((a, b) => b.valueClock.phase - b.priceClock.phase - (a.valueClock.phase - a.priceClock.phase) || b.valueClock.score - a.valueClock.score)
     .slice(0, 4);
+  // Pull live news for every candidate in parallel before deciding.
+  const candidates = await Promise.all(ranked.map((s) => refreshNews(s, mandate)));
 
   // A red flag on a stock with a pending buy withdraws that proposal before anyone can sign it.
   for (const p of proposals.filter((x) => x.status === "pending" && x.action === "buy")) {

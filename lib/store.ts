@@ -63,7 +63,10 @@ export async function getStock(ticker: string): Promise<Stock | null> {
 export async function setNews(ticker: string, news: NewsItem[]) {
   if (!usingMongo()) {
     const s = mem().stocks.find((x) => x.ticker === ticker);
-    if (s) s.news = news;
+    if (s) {
+      s.news = news;
+      s.newsUpdatedAt = new Date().toISOString();
+    }
     return;
   }
   await (await db()).collection("stocks").updateOne({ ticker }, { $set: { news, newsUpdatedAt: new Date().toISOString() } });
