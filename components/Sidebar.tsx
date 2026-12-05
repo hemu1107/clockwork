@@ -72,6 +72,7 @@ export default function Sidebar() {
             <Dot on={status.mongo} label={status.mongo ? "MongoDB connected" : "Sample data (no MongoDB)"} />
             <Dot on={status.youcom} label="You.com news" />
             <Dot on={status.gemini} label="Gemini memos" />
+            <Dot on={status.cognee} label="Cognee memory" />
           </div>
         )}
       </div>

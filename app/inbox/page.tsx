@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { ExternalLink, PenLine, ShieldAlert, Sparkles } from "lucide-react";
+import { Brain, ExternalLink, PenLine, ShieldAlert, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { api, emitRefresh, REFRESH } from "@/lib/api";
 import type { Proposal } from "@/lib/types";
@@ -50,6 +50,13 @@ export default function InboxPage() {
 
             <h4 className="mt-5 text-xs font-semibold uppercase tracking-wider text-muted">Thesis</h4>
             <p className="mt-1.5 text-[15px] leading-relaxed">{p.thesis}</p>
+
+            {p.memory && (
+              <div className="mt-5 rounded-lg border border-line bg-paper p-4">
+                <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted"><Brain size={13} /> From fund memory (Cognee)</h4>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink/80">{p.memory}</p>
+              </div>
+            )}
 
             <h4 className="mt-5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
               <ShieldAlert size={13} /> Kill signals (what would prove this wrong)

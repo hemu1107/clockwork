@@ -5,6 +5,7 @@ import {
   addLedger, getMandate, getPortfolio, getStocks, listLedger, listProposals, newId, putPortfolio, saveProposal,
 } from "./store";
 import { writeMemo } from "./gemini";
+import { recall, remember } from "./cognee";
 
 export const DEFAULT_SIZE_PCT = 5;
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -115,12 +116,15 @@ export async function scan(): Promise<ScanResult> {
         `Current ${s.sector} exposure is ${exposure[s.sector] || 0}%.`));
       continue;
     }
-    const memo = await writeMemo(s, DEFAULT_SIZE_PCT);
+    const memory = await recall(
+      `What past Clockwork decisions, outcomes or mistakes are relevant to buying ${s.name} (${s.ticker}, ${s.sector})? Include other ${s.sector} stocks bought when value was ahead of price, and any that were exited on drawdown or blocked.`,
+    );
+    const memo = await writeMemo(s, DEFAULT_SIZE_PCT, memory);
     const sources = (s.news || []).filter((n) => n.label !== "noise").slice(0, 3).map((n) => ({ title: n.title, url: n.url }));
     result.proposed.push({
       id: newId(), ticker: s.ticker, action: "buy", sizePct: DEFAULT_SIZE_PCT, bucket: "satellite",
       thesis: memo.thesis, killSignals: memo.killSignals, sources, status: "pending",
-      createdAt: new Date().toISOString(), aiGenerated: memo.aiGenerated,
+      createdAt: new Date().toISOString(), aiGenerated: memo.aiGenerated, memory,
     });
   }
 
@@ -132,9 +136,16 @@ export async function scan(): Promise<ScanResult> {
       p.action === "review" ? `Review at -${mandate.reviewDrawdownPct}% drawdown` : "Adds risk: requires signed approval",
       mandate.owner, "Waiting for signature in the Inbox.", p.sources));
   }
-  for (const e of [...result.acted, ...result.blocked]) await addLedger(e);
+  for (const e of [...result.acted, ...result.blocked]) {
+    await addLedger(e);
+    await remember(memoryRecord(e));
+  }
   return result;
 }
+
+// One plain-language line per decision, so Cognee can connect tickers, sectors, rules and people.
+export const memoryRecord = (e: LedgerEntry, extra = "") =>
+  `${e.ts.slice(0, 10)}: Clockwork ${e.tier === "act" ? "acted automatically" : e.tier === "block" ? "blocked an action" : "recorded a signed decision"} on ${e.ticker}. Action: ${e.action}. Rule: ${e.rule}. ${e.detail} Accountable: ${e.approvedBy || e.owner}. ${extra}`.trim();
 
 // ---------- decisions
 export async function approve(p: Proposal, signer: string): Promise<LedgerEntry> {
@@ -156,6 +167,7 @@ export async function approve(p: Proposal, signer: string): Promise<LedgerEntry>
   await saveProposal({ ...p, status: "approved", decidedBy: signer, decidedAt: now });
   const e = entry("propose", p.ticker, action, "Signed approval", mandate.owner, `Approved by ${signer}. Kill signals now monitored: ${p.killSignals.join("; ")}`, p.sources, signer);
   await addLedger(e);
+  await remember(memoryRecord(e, `Thesis: ${p.thesis}`));
   return e;
 }
 
@@ -165,5 +177,6 @@ export async function reject(p: Proposal, signer: string, reason: string): Promi
   await saveProposal({ ...p, status: "rejected", decidedBy: signer, decidedAt: now, reason });
   const e = entry("propose", p.ticker, `Rejected ${p.action}`, "Signed rejection", mandate.owner, reason || "No reason given.", p.sources, signer);
   await addLedger(e);
+  await remember(memoryRecord(e, `Rejected thesis: ${p.thesis}`));
   return e;
 }

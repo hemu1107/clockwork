@@ -24,6 +24,7 @@ Agents can already execute trades. Funds still don't let them, because when mone
 - **Next.js + Tailwind** (App Router, route handlers deployed as Vercel functions)
 - **MongoDB Atlas**: stocks, mandate, portfolio, proposals, decision log
 - **You.com Search API**: live news with sources for each company
+- **Cognee Cloud**: fund memory. Every decision is remembered; before proposing, the agent recalls relevant past decisions and mistakes, and the memo guards against repeating them
 - **Gemini**: labels news (catalyst / red flag / noise) and writes proposal memos as structured JSON, with deterministic fallbacks
 - **yfinance** (`scripts/ingest.py`): one-time data pull and clock scoring for 20 New York-headquartered companies
 

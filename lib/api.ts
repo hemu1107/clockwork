@@ -5,7 +5,7 @@ export type PortfolioView = Omit<Portfolio, "holdings"> & {
   holdings: (Portfolio["holdings"][number] & { drawdownPct: number })[];
   sectorExposure: Record<string, number>;
 };
-export type Status = { mongo: boolean; youcom: boolean; gemini: boolean; owner: string };
+export type Status = { mongo: boolean; youcom: boolean; gemini: boolean; cognee: boolean; owner: string };
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: "no-store", ...init, headers: { "Content-Type": "application/json", ...(init?.headers || {}) } });

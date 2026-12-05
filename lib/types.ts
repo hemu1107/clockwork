@@ -88,6 +88,7 @@ export type Proposal = {
   decidedAt?: string;
   reason?: string;
   aiGenerated?: boolean;
+  memory?: string | null;
 };
 
 export type Tier = "act" | "propose" | "block";

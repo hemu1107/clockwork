@@ -79,7 +79,7 @@ function templateMemo(stock: Stock): Memo {
   };
 }
 
-export async function writeMemo(stock: Stock, sizePct: number): Promise<Memo> {
+export async function writeMemo(stock: Stock, sizePct: number, memory?: string | null): Promise<Memo> {
   const ai = client();
   if (!ai) return templateMemo(stock);
   try {
@@ -101,6 +101,8 @@ ${signals}
 Recent news:
 ${news || "- none fetched"}
 Proposed position: ${sizePct}% of portfolio (satellite).
+Fund memory of past decisions (from Cognee): ${memory || "none relevant"}
+If the memory shows a similar past mistake, say so in the thesis and make one kill signal guard against repeating it.
 
 Write: "thesis" = exactly 3 sentences, cite specific numbers from the signals, explain why the business is ahead of the price. Do not invent figures.
 "killSignals" = exactly 3 concrete, measurable conditions that would prove the thesis wrong.`,
