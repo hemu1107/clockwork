@@ -179,7 +179,7 @@ export default function Story() {
               [Database, "MongoDB Atlas", "Policy, portfolio, proposals and the audit trail"],
               [Newspaper, "You.com", "Live, sourced news before every decision"],
               [Sparkles, "Gemini", "News labelling and investment memos"],
-              [Brain, "Cognee", "Fund memory of past decisions and mistakes"],
+              [Brain, "Cognee", "Fund memory of past decisions and mistakes (integration ready)"],
             ].map(([I, t, d], k) => {
               const Icon = I as typeof Database;
               return (
