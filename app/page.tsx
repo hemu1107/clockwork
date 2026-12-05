@@ -1,103 +1,116 @@
-import Image from "next/image";
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Loader2, Play } from "lucide-react";
+import { toast } from "sonner";
+import { api, emitRefresh, REFRESH } from "@/lib/api";
+import type { Phase, Stock } from "@/lib/types";
+import { PHASE_NAMES } from "@/lib/types";
+import StockCard from "@/components/StockCard";
+import StockSheet from "@/components/StockSheet";
+import { DialLegend } from "@/components/ClockDial";
+import { Button, SectionTitle, TierBadge, cn } from "@/components/ui";
 
-export default function Home() {
+type Filter = "all" | "value_ahead" | Phase;
+
+export default function ClockBoard() {
+  const [stocks, setStocks] = useState<Stock[] | null>(null);
+  const [held, setHeld] = useState<Set<string>>(new Set());
+  const [filter, setFilter] = useState<Filter>("all");
+  const [open, setOpen] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [counts, setCounts] = useState({ act: 0, propose: 0, block: 0 });
+
+  const load = useCallback(async () => {
+    try {
+      const [s, p, l] = await Promise.all([api.stocks(), api.portfolio(), api.ledger()]);
+      setStocks(s);
+      setHeld(new Set(p.holdings.map((h) => h.ticker)));
+      const pend = (await api.proposals()).filter((x) => x.status === "pending").length;
+      setCounts({ act: l.filter((e) => e.tier === "act").length, propose: pend, block: l.filter((e) => e.tier === "block").length });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    window.addEventListener(REFRESH, load);
+    return () => window.removeEventListener(REFRESH, load);
+  }, [load]);
+
+  const shown = useMemo(() => {
+    if (!stocks) return [];
+    const list = filter === "all" ? stocks : filter === "value_ahead" ? stocks.filter((s) => s.gap === "value_ahead") : stocks.filter((s) => s.valueClock.phase === filter);
+    return [...list].sort((a, b) => Number(b.gap === "value_ahead") - Number(a.gap === "value_ahead") || a.ticker.localeCompare(b.ticker));
+  }, [stocks, filter]);
+
+  const scan = async () => {
+    setScanning(true);
+    try {
+      const r = await api.scan();
+      toast.success(`Scan complete: ${r.acted.length} acted · ${r.proposed.length} need you · ${r.blocked.length} blocked`);
+      emitRefresh();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const chips: { k: Filter; label: string }[] = [
+    { k: "all", label: "All" },
+    { k: "value_ahead", label: "Value ahead of price" },
+    ...([1, 2, 3, 4] as Phase[]).map((p) => ({ k: p as Filter, label: `Value P${p} · ${PHASE_NAMES[p]}` })),
+  ];
+  const vaCount = stocks?.filter((s) => s.gap === "value_ahead").length ?? 0;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="mx-auto max-w-[1280px]">
+      <SectionTitle
+        title="Clock Board"
+        sub="Twenty New York-headquartered companies. The agent looks for businesses that have turned before their share price has."
+        right={
+          <Button onClick={scan} disabled={scanning}>
+            {scanning ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />} Run agent scan
+          </Button>
+        }
+      />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-4">
+        <div className="rounded-xl border border-line bg-card p-4">
+          <div className="text-xs text-muted">Value ahead of price</div>
+          <div className="num mt-1 text-2xl">{vaCount}</div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        {([["act", counts.act], ["propose", counts.propose], ["block", counts.block]] as const).map(([t, n]) => (
+          <div key={t} className="rounded-xl border border-line bg-card p-4">
+            <TierBadge tier={t} label={t === "propose" ? "Waiting for your signature" : undefined} />
+            <div className="num mt-2 text-2xl">{n}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {chips.map((c) => (
+            <button key={String(c.k)} onClick={() => setFilter(c.k)}
+              className={cn("rounded-full border px-3 py-1 text-[13px] transition",
+                filter === c.k ? "border-accent bg-accent text-white" : "border-line bg-card text-ink/80 hover:bg-paper")}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        <DialLegend />
+      </div>
+
+      {!stocks ? (
+        <div className="grid h-64 place-items-center text-muted"><Loader2 className="animate-spin" /></div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {shown.map((s) => <StockCard key={s.ticker} s={s} held={held.has(s.ticker)} onClick={() => setOpen(s.ticker)} />)}
+        </div>
+      )}
+
+      <StockSheet ticker={open} onClose={() => setOpen(null)} />
     </div>
   );
 }

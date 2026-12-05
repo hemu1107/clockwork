@@ -1,0 +1,126 @@
+// Gemini: labels news and writes proposal memos. Every call has a deterministic fallback so the demo never breaks.
+import { GoogleGenAI, Type } from "@google/genai";
+import type { Mandate, NewsItem, NewsLabel, Stock } from "./types";
+import type { RawNews } from "./youcom";
+
+const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
+
+function client() {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  return new GoogleGenAI({ apiKey: key });
+}
+
+export const geminiEnabled = () => Boolean(process.env.GEMINI_API_KEY);
+
+function keywordLabel(text: string, veto: string[]): NewsLabel {
+  const t = text.toLowerCase();
+  if (veto.some((k) => t.includes(k.toLowerCase()))) return "red_flag";
+  if (/(lawsuit|probe|investigation|downgrade|recall|guidance cut|layoff|default|delist)/.test(t)) return "red_flag";
+  if (/(upgrade|beat|raises guidance|new ceo|launch|buyback|acquisition|partnership|record)/.test(t)) return "catalyst";
+  return "noise";
+}
+
+export async function labelNews(stock: Stock, raw: RawNews[], mandate: Mandate): Promise<NewsItem[]> {
+  const fallback = () =>
+    raw.map((r) => ({ ...r, label: keywordLabel(`${r.title} ${r.snippet}`, mandate.vetoKeywords), summary: r.snippet }));
+  const ai = client();
+  if (!ai || raw.length === 0) return fallback();
+
+  try {
+    const res = await ai.models.generateContent({
+      model: MODEL,
+      contents: `You are a buy-side analyst. For each news item about ${stock.name} (${stock.ticker}), label it:
+"catalyst" = could improve the business or its valuation (new management, product, guidance raise, margin improvement, buyback, favorable regulation);
+"red_flag" = governance, legal, accounting or solvency risk, or a structural business problem (also anything matching: ${mandate.vetoKeywords.join(", ")});
+"noise" = routine price commentary or unrelated.
+Write a one-sentence factual summary. Return items in the same order.
+
+${raw.map((r, i) => `[${i}] ${r.title}\n${r.snippet}`).join("\n\n")}`,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              index: { type: Type.INTEGER },
+              label: { type: Type.STRING, enum: ["catalyst", "red_flag", "noise"] },
+              summary: { type: Type.STRING },
+            },
+            required: ["index", "label", "summary"],
+          },
+        },
+      },
+    });
+    const parsed = JSON.parse(res.text ?? "[]") as { index: number; label: NewsLabel; summary: string }[];
+    return raw.map((r, i) => {
+      const p = parsed.find((x) => x.index === i);
+      return { ...r, label: p?.label ?? keywordLabel(r.title, mandate.vetoKeywords), summary: p?.summary ?? r.snippet };
+    });
+  } catch (e) {
+    console.error("labelNews fallback:", e);
+    return fallback();
+  }
+}
+
+export type Memo = { thesis: string; killSignals: string[]; aiGenerated: boolean };
+
+function templateMemo(stock: Stock): Memo {
+  const passed = stock.valueClock.signals.filter((s) => s.pass).map((s) => `${s.label.toLowerCase()} (${s.value})`);
+  return {
+    thesis: `${stock.name}'s business is improving faster than its share price reflects: the value clock sits in phase ${stock.valueClock.phase} (${stock.valueClock.phaseName}) while the price clock is in phase ${stock.priceClock.phase} (${stock.priceClock.phaseName}). Supporting signals: ${passed.slice(0, 3).join("; ") || "see signal list"}. The stock trades ${stock.priceClock.drawdownPct.toFixed(1)}% below its 52-week high, so the setup pays if the market re-rates the improvement.`,
+    killSignals: [
+      "Operating margin falls for 2 consecutive quarters",
+      "Free cash flow turns negative or debt rises year on year",
+      `Price falls more than 15% below entry without new information`,
+    ],
+    aiGenerated: false,
+  };
+}
+
+export async function writeMemo(stock: Stock, sizePct: number): Promise<Memo> {
+  const ai = client();
+  if (!ai) return templateMemo(stock);
+  try {
+    const signals = [...stock.valueClock.signals, ...stock.priceClock.signals]
+      .map((s) => `- ${s.label}: ${s.value} (${s.pass === null ? "n/a" : s.pass ? "pass" : "fail"})`)
+      .join("\n");
+    const news = (stock.news || [])
+      .slice(0, 5)
+      .map((n) => `- [${n.label}] ${n.title} (${n.source})`)
+      .join("\n");
+    const res = await ai.models.generateContent({
+      model: MODEL,
+      contents: `You are a disciplined buy-side analyst writing a proposal memo for a portfolio manager who must sign it.
+Stock: ${stock.name} (${stock.ticker}), sector ${stock.sector}.
+Value clock (business reality): phase ${stock.valueClock.phase} ${stock.valueClock.phaseName}, score ${stock.valueClock.score}/5.
+Price clock (market behaviour): phase ${stock.priceClock.phase} ${stock.priceClock.phaseName}, ${stock.priceClock.drawdownPct.toFixed(1)}% below 52-week high.
+Signals:
+${signals}
+Recent news:
+${news || "- none fetched"}
+Proposed position: ${sizePct}% of portfolio (satellite).
+
+Write: "thesis" = exactly 3 sentences, cite specific numbers from the signals, explain why the business is ahead of the price. Do not invent figures.
+"killSignals" = exactly 3 concrete, measurable conditions that would prove the thesis wrong.`,
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            thesis: { type: Type.STRING },
+            killSignals: { type: Type.ARRAY, items: { type: Type.STRING } },
+          },
+          required: ["thesis", "killSignals"],
+        },
+      },
+    });
+    const p = JSON.parse(res.text ?? "{}");
+    if (!p.thesis || !Array.isArray(p.killSignals)) return templateMemo(stock);
+    return { thesis: p.thesis, killSignals: p.killSignals.slice(0, 3), aiGenerated: true };
+  } catch (e) {
+    console.error("writeMemo fallback:", e);
+    return templateMemo(stock);
+  }
+}
