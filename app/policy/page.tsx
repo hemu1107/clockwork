@@ -27,11 +27,11 @@ export default function PolicyPage() {
 
   return (
     <div className="mx-auto max-w-[820px]">
-      <article className="rounded-xl border border-line bg-card">
+      <article className="rounded-2xl border border-line bg-card elev">
         <header className="flex items-start justify-between gap-6 border-b border-line px-10 py-8">
           <div>
             <div className="text-[12.5px] font-medium text-muted">Investment Policy Statement</div>
-            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight">Model portfolio (paper)</h2>
+            <h2 className="display mt-1.5 text-[34px] leading-tight">Model portfolio (paper)</h2>
             <p className="mt-1 text-sm text-muted">The rules the agent works under. It enforces them on every run and cites them in every decision.</p>
           </div>
           {!editing
@@ -153,7 +153,7 @@ function Row({ label, value, editing, min, max, prefix = "", onChange }: { label
   return (
     <div className="border-b border-dashed border-line pb-2">
       <div className="flex items-baseline justify-between text-[14px]"><span className="text-ink/80">{label}</span><span className="num font-medium text-accent">{prefix}{value}%</span></div>
-      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(+e.target.value)} className="mt-1 w-full accent-[#1E3A8A]" />
+      <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(+e.target.value)} className="mt-1 w-full accent-[#2f4fe0]" />
     </div>
   );
 }

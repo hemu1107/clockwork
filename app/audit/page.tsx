@@ -41,7 +41,7 @@ export default function AuditPage() {
     <div className="mx-auto max-w-[1280px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Who owns this decision?</h2>
+          <h2 className="display text-[34px] leading-tight">Who owns this decision?</h2>
           <p className="mt-0.5 text-sm text-muted">Every action the agent took, proposed or refused, with the rule it followed and the person accountable.</p>
         </div>
         <Button variant="outline" size="sm" onClick={exportCsv} disabled={!shown.length}><Download size={14} /> Export CSV</Button>
@@ -61,7 +61,7 @@ export default function AuditPage() {
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="overflow-hidden rounded-2xl border border-line bg-card elev">
         <table className="w-full text-sm">
           <thead className="border-b border-line bg-paper/60 text-left text-xs text-muted">
             <tr>

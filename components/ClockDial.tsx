@@ -42,7 +42,7 @@ export default function ClockDial({ value, price, size = "sm", animate = true }:
   const c = S / 2;
   const big = size === "lg" || size === "hero";
   const hero = size === "hero";
-  const r = big ? c - (hero ? 46 : 30) : c - 1.5;
+  const r = big ? c - (hero ? 40 : 30) : c - 1.5;
   // When both clocks read the same phase, splay the hands so neither hides the other.
   const splay = value === price ? (big ? 11 : 14) : 0;
   const vA = mounted ? phaseAngle(value) + splay : -40;
@@ -59,16 +59,29 @@ export default function ClockDial({ value, price, size = "sm", animate = true }:
           <stop offset="100%" stopColor="#eef0ec" />
         </radialGradient>
         <linearGradient id={`blued-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#172a7a" />
-          <stop offset="50%" stopColor="#3b5bd2" />
-          <stop offset="100%" stopColor="#172a7a" />
+          <stop offset="0%" stopColor="#1a2c8f" />
+          <stop offset="50%" stopColor="#5470f0" />
+          <stop offset="100%" stopColor="#1a2c8f" />
         </linearGradient>
       </defs>
 
-      {big && <circle cx={c} cy={c} r={r + (hero ? 14 : 9)} fill="none" stroke="#d6d9d3" strokeWidth={hero ? 1.5 : 1} />}
+      {hero && (
+        <>
+          <defs>
+            <linearGradient id={`brass-${uid}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e2cc9b" />
+              <stop offset="45%" stopColor="#b8975a" />
+              <stop offset="100%" stopColor="#8a6d3b" />
+            </linearGradient>
+          </defs>
+          <circle cx={c} cy={c} r={r + 20} fill="none" stroke={`url(#brass-${uid})`} strokeWidth="6" />
+          <circle cx={c} cy={c} r={r + 16.5} fill="#fbfaf7" />
+        </>
+      )}
+      {big && <circle cx={c} cy={c} r={r + (hero ? 14 : 9)} fill="none" stroke={hero ? "#d9cfbb" : "#d6d9d3"} strokeWidth={hero ? 1 : 1} />}
       <circle cx={c} cy={c} r={r} fill={big ? `url(#face-${uid})` : "#fff"} stroke={big ? "#c6cac3" : "#dcdfda"} strokeWidth={big ? 1.25 : 1} />
 
-      <path d={sector(c, r, 90, 180)} fill={ahead ? "#2440a817" : "#2440a80c"} style={{ transition: "fill 600ms" }} />
+      <path d={sector(c, r, 90, 180)} fill={ahead ? "#2f4fe017" : "#2f4fe00c"} style={{ transition: "fill 600ms" }} />
 
       {big && Array.from({ length: 60 }).map((_, i) => {
         const major = i % 15 === 0;
@@ -76,7 +89,7 @@ export default function ClockDial({ value, price, size = "sm", animate = true }:
         const inner = r - (major ? (hero ? 16 : 11) : mid ? (hero ? 10 : 7) : (hero ? 5 : 3.5));
         const [x0, y0] = polar(c, inner, i * 6);
         const [x1, y1] = polar(c, r - 2, i * 6);
-        return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={major ? "#1b1f24" : "#9aa09a"} strokeWidth={major ? 1.6 : mid ? 1 : 0.6} />;
+        return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={major ? "#0d1625" : "#9aa09a"} strokeWidth={major ? 1.6 : mid ? 1 : 0.6} />;
       })}
       {!big && [0, 90, 180, 270].map((a) => {
         const [x0, y0] = polar(c, r * 0.72, a);
@@ -85,9 +98,9 @@ export default function ClockDial({ value, price, size = "sm", animate = true }:
       })}
 
       {big && NUMERALS.map((n, k) => {
-        const [x, y] = polar(c, r + (hero ? 30 : 19), k * 90 + 45);
-        return <text key={n} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={hero ? 19 : 13}
-          fontFamily="var(--font-sign)" fill={k === 1 ? "#2440a8" : "#5f6670"}>{n}</text>;
+        const [x, y] = polar(c, r + (hero ? 7 : 19), k * 90 + 45);
+        return <text key={n} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={hero ? 14 : 13}
+          fontFamily="var(--font-sign)" fill={k === 1 ? "#2f4fe0" : "#5a6474"}>{n}</text>;
       })}
 
       {/* Phase names engraved along the chapter ring; bottom names run the other way so they read upright. */}
@@ -102,7 +115,7 @@ export default function ClockDial({ value, price, size = "sm", animate = true }:
         return (
           <g key={name}>
             <path id={id} d={`M ${x0} ${y0} A ${R} ${R} 0 0 ${top ? 1 : 0} ${x1} ${y1}`} fill="none" />
-            <text fontSize={fs} letterSpacing={hero ? 0.6 : 0.3} fill={k === 1 ? "#2440a8" : "#8a9089"} fontWeight={k === 1 ? 600 : 450}>
+            <text fontSize={fs} letterSpacing={hero ? 0.6 : 0.3} fill={k === 1 ? "#2f4fe0" : "#8a9089"} fontWeight={k === 1 ? 600 : 450}>
               <textPath href={`#${id}`} startOffset="50%" textAnchor="middle">{name}</textPath>
             </text>
           </g>
@@ -119,12 +132,12 @@ export default function ClockDial({ value, price, size = "sm", animate = true }:
         {big ? (
           <>
             <path d={handPath(c, r * (hero ? 0.74 : 0.62), hero ? 5 : 3.4, hero ? 30 : 18)} fill={`url(#blued-${uid})`} />
-            <circle cx={c} cy={c - r * (hero ? 0.56 : 0.47)} r={hero ? 3.2 : 2.2} fill="#f7f8fb" stroke="#172a7a" strokeWidth="0.8" />
+            <circle cx={c} cy={c - r * (hero ? 0.56 : 0.47)} r={hero ? 3.2 : 2.2} fill="#f7f8fb" stroke="#1a2c8f" strokeWidth="0.8" />
           </>
-        ) : <line x1={c} y1={c} x2={c} y2={c - r * 0.86} stroke="#2440a8" strokeWidth={size === "xs" ? 2 : 2.5} strokeLinecap="round" />}
+        ) : <line x1={c} y1={c} x2={c} y2={c - r * 0.86} stroke="#2f4fe0" strokeWidth={size === "xs" ? 2 : 2.5} strokeLinecap="round" />}
       </g>
 
-      <circle cx={c} cy={c} r={big ? (hero ? 9 : 6) : size === "xs" ? 1.8 : 2.6} fill="#1b1f24" />
+      <circle cx={c} cy={c} r={big ? (hero ? 9 : 6) : size === "xs" ? 1.8 : 2.6} fill="#0d1625" />
       {big && <circle cx={c} cy={c} r={hero ? 3 : 2} fill="#c6cac3" />}
     </svg>
   );

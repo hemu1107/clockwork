@@ -48,24 +48,28 @@ export default function Topbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-line bg-paper/90 px-8 backdrop-blur">
-      <h1 className="whitespace-nowrap text-[15px] font-semibold">{title}</h1>
-      <span className="hidden whitespace-nowrap rounded border border-line bg-card px-1.5 py-0.5 text-[10.5px] font-medium text-muted sm:inline">Paper portfolio</span>
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-card/85 px-6 backdrop-blur-md lg:px-10">
+      <span className="hidden text-[13.5px] text-muted md:inline">{owner ? `${owner.split(" ")[0]}'s fund` : "Fund"}</span>
+      <span className="hidden text-[13.5px] text-line md:inline">/</span>
+      <h1 className="whitespace-nowrap text-[14.5px] font-semibold">{title}</h1>
+      <span className="ml-1 hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-paper px-2.5 py-0.5 text-[11.5px] text-muted sm:inline-flex">
+        <span className="h-1.5 w-1.5 rounded-full bg-brass" /> Paper trading
+      </span>
 
-      <div className="ml-auto flex items-center gap-2">
-        <span className="mr-2 hidden items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted xl:flex">
-          <Activity size={13} /> Last agent run <span className="num text-ink/80">{ago(last)}</span>
+      <div className="ml-auto flex items-center gap-2.5">
+        <span className="mr-1 hidden items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted 2xl:flex">
+          <Activity size={13} /> Last run <span className="num text-ink/80">{ago(last)}</span>
         </span>
-        <Button variant="outline" size="sm" onClick={() => setStress(true)}>Stress test</Button>
-        <Button size="sm" onClick={run} disabled={running}>
-          {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={13} />} Run agent
+        <Button variant="outline" size="sm" className="h-9" onClick={() => setStress(true)}>Stress test</Button>
+        <Button size="sm" className="h-9 px-4" onClick={run} disabled={running}>
+          {running ? <Loader2 size={14} className="animate-spin" /> : <Play size={13} fill="currentColor" />} Run agent
         </Button>
         {owner && (
-          <div className="ml-2 flex items-center gap-2 border-l border-line pl-4">
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-[11px] font-semibold text-white">{initials}</span>
+          <div className="ml-2 flex items-center gap-2.5 border-l border-line pl-4">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-vault text-[11.5px] font-semibold text-white ring-2 ring-brass/40 ring-offset-2 ring-offset-card">{initials}</span>
             <div className="hidden whitespace-nowrap leading-tight xl:block">
-              <div className="text-[12.5px] font-medium">{owner}</div>
-              <div className="text-[11px] text-muted">Portfolio Manager</div>
+              <div className="text-[13px] font-medium">{owner}</div>
+              <div className="text-[11.5px] text-muted">Portfolio manager</div>
             </div>
           </div>
         )}

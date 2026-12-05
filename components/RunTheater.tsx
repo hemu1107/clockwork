@@ -65,21 +65,21 @@ export default function RunTheater() {
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center p-6">
-      <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={() => done && setOpen(false)} />
-      <div className="rise relative w-full max-w-[640px] overflow-hidden rounded-2xl border border-line bg-card shadow-2xl">
-        <div className="relative overflow-hidden border-b border-line px-7 py-5">
-          {!done && !error && <div className="scanline absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />}
+      <div className="fade-in absolute inset-0 bg-vault/50 backdrop-blur-[3px]" onClick={() => done && setOpen(false)} />
+      <div className="rise relative w-full max-w-[660px] overflow-hidden rounded-2xl bg-card shadow-[0_40px_120px_-20px_rgba(13,22,37,.55)]">
+        <div className="grain relative overflow-hidden bg-vault px-7 py-6 text-white">
+          {!done && !error && <div className="scanline absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#7f97ff] to-transparent" />}
           <div className="flex items-center gap-3">
-            <span className={cn("grid h-9 w-9 place-items-center rounded-full bg-paper", !done && "pulse-ring")}><Logo size={22} /></span>
+            <span className={cn("grid h-10 w-10 place-items-center rounded-full bg-vault-2", !done && "pulse-ring")}><Logo size={26} dark /></span>
             <div className="flex-1">
-              <div className="text-[12.5px] font-medium text-muted">{context ?? "Agent run"}</div>
-              <div className="text-[17px] font-semibold">{error ? "The run hit a problem" : done ? "Run complete" : "Clockwork is working…"}</div>
+              <div className="text-[12.5px] text-white/50">{context ?? "Agent run"}</div>
+              <div className="display text-[24px] leading-tight">{error ? "The run hit a problem" : done ? "Run complete" : "Clockwork is working…"}</div>
             </div>
-            {(done || error) && <button onClick={() => setOpen(false)} className="rounded-md p-1.5 text-muted hover:bg-black/5"><X size={18} /></button>}
+            {(done || error) && <button onClick={() => setOpen(false)} className="rounded-md p-1.5 text-white/60 hover:bg-white/10 hover:text-white"><X size={18} /></button>}
           </div>
         </div>
 
-        <ol className="space-y-2.5 px-7 py-5">
+        <ol className="space-y-3 px-7 py-6">
           {STEPS.map((s, i) => {
             const state = i < step || done ? "done" : i === step && !error ? "active" : "todo";
             return (
@@ -123,7 +123,7 @@ export default function RunTheater() {
             <div className="mt-4 flex justify-end gap-2">
               <button onClick={() => setOpen(false)} className="h-9 rounded-lg px-4 text-sm hover:bg-black/5">Close</button>
               {result!.proposed.length > 0 && (
-                <Link href="/approvals" onClick={() => setOpen(false)} className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-[#172f73]">
+                <Link href="/approvals" onClick={() => setOpen(false)} className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-white hover:bg-[#2643c4]">
                   Review {result!.proposed.length} for signature
                 </Link>
               )}

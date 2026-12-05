@@ -39,32 +39,33 @@ export default function SigningLimits({ m }: { m: Mandate }) {
   ] as const;
 
   const tone = {
-    act: { box: "border-[#bbf7d0] bg-act-soft/50", icon: "bg-act text-white", title: "text-act" },
-    need: { box: "border-[#fde68a] bg-need-soft/50", icon: "bg-need text-white", title: "text-need" },
-    block: { box: "border-[#fecaca] bg-block-soft/50", icon: "bg-block text-white", title: "text-block" },
+    act: { icon: "bg-act-soft text-act", title: "text-act", bar: "bg-act" },
+    need: { icon: "bg-need-soft text-need", title: "text-need", bar: "bg-need" },
+    block: { icon: "bg-block-soft text-block", title: "text-block", bar: "bg-block" },
   };
 
   return (
-    <section className="rise rounded-xl border border-line bg-card p-5">
-      <div className="mb-4 flex items-baseline justify-between">
+    <section className="overflow-hidden rounded-2xl border border-line bg-card elev">
+      <div className="flex items-baseline justify-between gap-4 border-b border-line px-6 py-4">
         <div>
-          <h3 className="text-[15px] font-semibold">The agent&apos;s signing limits</h3>
-          <p className="text-[13px] text-muted">Like a junior analyst&apos;s authority: set by you, enforced on every run.</p>
+          <h3 className="text-[14.5px] font-semibold">The agent&apos;s signing limits</h3>
+          <p className="mt-0.5 text-[13px] text-muted">Like a junior analyst&apos;s authority: set by you, enforced on every run.</p>
         </div>
-        <Link href="/policy" className="text-[13px] text-accent hover:underline">Investment Policy</Link>
+        <Link href="/policy" className="shrink-0 text-[13px] text-accent hover:underline">Edit policy</Link>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
-        {cols.map((c, i) => (
-          <div key={c.title} className={cn("rise rounded-lg border p-4", tone[c.tone].box)} style={{ animationDelay: `${120 + i * 110}ms` }}>
-            <div className="flex items-center gap-2.5">
-              <span className={cn("grid h-7 w-7 place-items-center rounded-md", tone[c.tone].icon)}><c.icon size={15} /></span>
+      <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        {cols.map((c) => (
+          <div key={c.title} className="relative px-6 py-5">
+            <span className={cn("absolute left-0 right-0 top-0 h-[2px] opacity-80", tone[c.tone].bar)} />
+            <div className="flex items-center gap-3">
+              <span className={cn("grid h-8 w-8 place-items-center rounded-lg", tone[c.tone].icon)}><c.icon size={16} /></span>
               <div>
                 <div className={cn("text-[14px] font-semibold", tone[c.tone].title)}>{c.title}</div>
-                <div className="text-[11.5px] text-muted">{c.note}</div>
+                <div className="text-[12px] text-muted">{c.note}</div>
               </div>
             </div>
-            <ul className="mt-3 space-y-1.5 text-[13px] leading-snug text-ink/85">
-              {c.items.map((t) => <li key={t} className="flex gap-2"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-ink/40" />{t}</li>)}
+            <ul className="mt-4 space-y-2 text-[13.5px] leading-snug text-ink/80">
+              {c.items.map((t) => <li key={t} className="flex gap-2.5"><span className="mt-[8px] h-[3px] w-[3px] shrink-0 rounded-full bg-ink/35" />{t}</li>)}
             </ul>
           </div>
         ))}

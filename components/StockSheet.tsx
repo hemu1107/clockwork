@@ -78,10 +78,10 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
                   <span className="num text-[15px] font-medium">{stock.ticker}</span>
                   <GapBadge gap={stock.gap} />
                 </div>
-                <h2 className="mt-1 text-xl font-semibold leading-tight">{stock.name}</h2>
+                <h2 className="display mt-1 text-[28px] leading-tight">{stock.name}</h2>
                 <p className="text-sm text-muted">{stock.sector}{stock.industry ? `, ${stock.industry}` : ""}</p>
                 <div className="mt-3 flex items-baseline gap-3">
-                  <span className="num text-2xl">${stock.price.toFixed(2)}</span>
+                  <span className="display num text-[30px] leading-none">${stock.price.toFixed(2)}</span>
                   <span className={cn("num text-sm", stock.change1d >= 0 ? "text-act" : "text-block")}>
                     {stock.change1d >= 0 ? "+" : ""}{stock.change1d.toFixed(2)}%
                   </span>
@@ -90,8 +90,8 @@ export default function StockSheet({ ticker, onClose }: { ticker: string | null;
               </div>
               <ClockDial value={stock.valueClock.phase} price={stock.priceClock.phase} />
             </div>
-            <div className="mt-5 rounded-lg bg-paper p-4">
-              <div className="mb-1 text-[12.5px] font-medium text-muted">Agent view</div>
+            <div className="mt-6 rounded-xl border-l-[3px] border-accent bg-accent-soft/50 p-4">
+              <div className="mb-1 text-[12.5px] font-medium text-accent">Agent view</div>
               <p className="text-[14px] leading-relaxed">{agentView(stock)}</p>
             </div>
           </header>

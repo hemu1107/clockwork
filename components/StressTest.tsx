@@ -47,7 +47,7 @@ export default function StressTest({ open, onClose }: { open: boolean; onClose: 
       <div className="space-y-6 p-7">
         <header>
           <div className="flex items-center gap-2 text-muted"><FlaskConical size={16} /><span className="text-xs font-medium">Scenario testing</span></div>
-          <h2 className="mt-1 text-xl font-semibold">Stress test</h2>
+          <h2 className="display mt-1 text-[28px] leading-tight">Stress test</h2>
           <p className="mt-1 text-sm text-muted">Force a market event on the paper portfolio and watch the agent respond under your Investment Policy. Every scenario is marked as simulated in the audit trail.</p>
         </header>
 

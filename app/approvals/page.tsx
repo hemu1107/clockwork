@@ -33,9 +33,9 @@ function Approvals() {
   }, [selectedId, proposals, router]);
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-7.5rem)] max-w-[1280px] overflow-hidden rounded-xl border border-line bg-card">
+    <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-[1320px] overflow-hidden rounded-2xl border border-line bg-card elev">
       {/* List */}
-      <div className="flex w-[340px] shrink-0 flex-col border-r border-line">
+      <div className="flex w-[340px] shrink-0 flex-col border-r border-line bg-[#fafbfc]">
         <div className="flex gap-5 border-b border-line px-5">
           {(["pending", "decided"] as const).map((t) => (
             <button key={t} onClick={() => { setTab(t); router.replace("/approvals"); }}
@@ -53,7 +53,7 @@ function Approvals() {
             <li key={p.id}>
               <button onClick={() => router.replace(`/approvals?id=${p.id}`)}
                 className={cn("w-full border-b border-line px-5 py-3.5 text-left transition",
-                  selected?.id === p.id ? "bg-accent-soft/60" : "hover:bg-paper")}>
+                  selected?.id === p.id ? "relative bg-card shadow-[inset_3px_0_0_#2f4fe0]" : "hover:bg-card")}>
                 <div className="flex items-center gap-2">
                   <span className="num font-medium">{p.ticker}</span>
                   <span className="text-[13px] text-ink/80">{p.action === "review" ? "Thesis review" : `Buy ${p.sizePct}%`}</span>
@@ -103,24 +103,24 @@ function Memo({ p, mandate, portfolio, stock }: { p: Proposal; mandate: Mandate 
   const date = new Date(p.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
   return (
-    <article className="mx-auto max-w-[760px] px-10 py-8">
-      <div className="text-[12.5px] font-medium text-muted">
-        {p.action === "review" ? "Position review" : "Investment proposal"}, {date}
+    <article className="rise mx-auto max-w-[780px] px-12 py-10">
+      <div className="flex items-center gap-2 text-[12.5px] text-muted">
+        <span className="h-1.5 w-1.5 rounded-full bg-need" />{p.action === "review" ? "Position review" : "Investment proposal"}, {date}
       </div>
       <div className="mt-2 flex items-start gap-5">
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2 className="display text-[38px] leading-[1.1]">
             {p.action === "review" ? `Review ${p.ticker}` : `Buy ${p.ticker}`}
             {p.action !== "review" && <span className="text-muted"> as a {p.sizePct}% {p.bucket}</span>}
           </h2>
-          <p className="mt-0.5 text-sm text-muted">{stock?.name}, {stock?.sector}</p>
+          <p className="mt-1.5 text-[14.5px] text-muted">{stock?.name}, {stock?.sector}</p>
         </div>
         {stock && <ClockDial value={stock.valueClock.phase} price={stock.priceClock.phase} />}
       </div>
 
       {/* Impact */}
       {impact && mandate && (
-        <div className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line">
+        <div className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line">
           {impact.kind === "buy" ? (
             <>
               <Impact label="Position size" value={`${p.sizePct}%`} sub={`limit ${mandate.maxPositionPct}%`} />
@@ -138,7 +138,7 @@ function Memo({ p, mandate, portfolio, stock }: { p: Proposal; mandate: Mandate 
       )}
 
       <Section title="Thesis" aside={p.aiGenerated ? <span className="flex items-center gap-1 text-[11px] font-normal normal-case tracking-normal text-muted"><Sparkles size={12} /> Drafted by the analyst model</span> : null}>
-        <p className="text-[15px] leading-[1.7]">{p.thesis}</p>
+        <p className="text-[16px] leading-[1.75] text-ink/90">{p.thesis}</p>
       </Section>
 
       {p.memory && (
@@ -209,12 +209,13 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
   };
 
   return (
-    <div className="relative mt-10 rounded-xl border border-line bg-paper p-6">
+    <div className="relative mt-12 overflow-hidden rounded-2xl border border-line bg-[#fbfaf7] p-7">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#e2cc9b] via-brass to-[#8a6d3b]" />
       {stamped && (
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl bg-card/70">
           <div className={cn("stamp rounded-lg border-[3px] px-6 py-3 text-center", stamped === "approve" ? "border-act text-act" : "border-block text-block")}>
-            <div className="text-2xl font-bold tracking-[0.2em]">{stamped === "approve" ? "APPROVED" : "REJECTED"}</div>
-            <div className="mt-0.5 sign text-xl" >{name.trim()}</div>
+            <div className="text-[22px] font-semibold tracking-[0.18em]">{stamped === "approve" ? "APPROVED" : "REJECTED"}</div>
+            <div className="sign mt-0.5 text-2xl">{name.trim()}</div>
             <div className="num text-[11px] opacity-80">{new Date().toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
           </div>
         </div>
@@ -237,7 +238,7 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
         <label className="flex-1">
           <span className="text-[12.5px] text-muted">Sign as {mandate.owner}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={mandate.owner}
-            className="mt-1 h-11 w-full border-0 border-b border-ink/40 bg-transparent px-1 sign text-[22px] outline-none focus:border-accent"
+            className="sign mt-1 h-12 w-full border-0 border-b border-brass/60 bg-transparent px-1 text-[28px] text-vault outline-none placeholder:text-ink/20 focus:border-brass"
              />
         </label>
         <Button variant={mode === "approve" ? "primary" : "danger"} disabled={!ok || busy} onClick={submit} className="h-10 px-5">
@@ -250,8 +251,8 @@ function SignBlock({ p, mandate }: { p: Proposal; mandate: Mandate }) {
 
 function Section({ title, children, icon, aside }: { title: string; children: React.ReactNode; icon?: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section className="mt-8">
-      <h3 className="mb-2.5 flex items-center gap-1.5 text-[12.5px] font-medium text-muted">
+    <section className="mt-9">
+      <h3 className="mb-3 flex items-center gap-1.5 border-b border-line pb-2 text-[13px] font-medium text-ink/70">
         {icon}{title}<span className="ml-auto">{aside}</span>
       </h3>
       {children}
@@ -261,10 +262,10 @@ function Section({ title, children, icon, aside }: { title: string; children: Re
 
 function Impact({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
   return (
-    <div className="bg-card px-4 py-3">
-      <div className="text-[11.5px] text-muted">{label}</div>
-      <div className={cn("num mt-0.5 text-[17px]", warn && "text-need")}>{value}</div>
-      {sub && <div className="text-[11px] text-muted">{sub}</div>}
+    <div className="bg-card px-5 py-4">
+      <div className="text-[12px] text-muted">{label}</div>
+      <div className={cn("display num mt-1 text-[22px] leading-none", warn && "text-need")}>{value}</div>
+      {sub && <div className="mt-1.5 text-[11.5px] text-muted">{sub}</div>}
     </div>
   );
 }

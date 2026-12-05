@@ -27,7 +27,7 @@ export default function PortfolioPage() {
     <div className="mx-auto max-w-[1180px] space-y-6">
       <div className="flex items-end justify-between">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Model portfolio</h2>
+          <h2 className="display text-[34px] leading-tight">Model portfolio</h2>
           <p className="mt-0.5 text-sm text-muted">Paper positions managed under your Investment Policy.</p>
         </div>
         <Link href="/policy" className="flex items-center gap-1 text-[13px] text-accent hover:underline">Investment Policy</Link>
@@ -108,7 +108,7 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: 
   return (
     <div className="bg-card px-5 py-4">
       <div className="text-xs text-muted">{label}</div>
-      <div className={cn("num mt-1 text-[20px]", tone === "pos" && "text-act", tone === "neg" && "text-block")}><CountUp value={value} /></div>
+      <div className={cn("display num mt-1.5 text-[28px] leading-none", tone === "pos" && "text-act", tone === "neg" && "text-block")}><CountUp value={value} /></div>
       {sub && <div className="text-[11px] text-muted">{sub}</div>}
     </div>
   );

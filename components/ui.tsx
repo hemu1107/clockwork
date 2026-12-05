@@ -14,8 +14,8 @@ export function Button({ variant = "primary", size = "md", className, ...p }:
       className={cn(
         "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer",
         size === "sm" ? "h-8 px-3 text-[13px]" : "h-9 px-4 text-sm",
-        variant === "primary" && "bg-accent text-white hover:bg-[#172f73]",
-        variant === "outline" && "border border-line bg-card hover:bg-paper",
+        variant === "primary" && "bg-accent text-white shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_1px_2px_rgba(13,22,37,.2)] hover:bg-[#2643c4]",
+        variant === "outline" && "border border-line bg-card elev hover:border-[#cfd4dc] hover:bg-[#fafbfc]",
         variant === "ghost" && "hover:bg-black/5",
         variant === "danger" && "border border-line bg-card text-block hover:bg-block-soft",
         className,
@@ -26,17 +26,17 @@ export function Button({ variant = "primary", size = "md", className, ...p }:
 
 export function Card({ className, children, onClick }: { className?: string; children: ReactNode; onClick?: () => void }) {
   return (
-    <div onClick={onClick} className={cn("rounded-xl border border-line bg-card", onClick && "cursor-pointer hover:border-[#c7cdd8] hover:shadow-sm transition", className)}>
+    <div onClick={onClick} className={cn("rounded-2xl border border-line bg-card elev", onClick && "cursor-pointer transition hover:border-[#cfd4dc]", className)}>
       {children}
     </div>
   );
 }
 
 const TIER: Record<Tier, { label: string; cls: string; dot: string }> = {
-  act: { label: "Agent acted", cls: "bg-act-soft text-act border-[#bbf7d0]", dot: "bg-act" },
-  propose: { label: "Needs you", cls: "bg-need-soft text-need border-[#fde68a]", dot: "bg-need" },
-  block: { label: "Blocked", cls: "bg-block-soft text-block border-[#fecaca]", dot: "bg-block" },
-  sign: { label: "Signed", cls: "bg-accent-soft text-accent border-[#c7d2fe]", dot: "bg-accent" },
+  act: { label: "Agent acted", cls: "bg-act-soft text-act border-act/15", dot: "bg-act" },
+  propose: { label: "Needs you", cls: "bg-need-soft text-need border-need/15", dot: "bg-need" },
+  block: { label: "Blocked", cls: "bg-block-soft text-block border-block/15", dot: "bg-block" },
+  sign: { label: "Signed", cls: "bg-brass-soft text-[#7d6334] border-brass/25", dot: "bg-brass" },
 };
 
 export function TierBadge({ tier, label }: { tier: Tier; label?: string }) {
@@ -68,8 +68,8 @@ export function Sheet({ open, onClose, children, width = 520 }: { open: boolean;
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-40">
-      <div className="absolute inset-0 bg-ink/20" onClick={onClose} />
-      <aside style={{ width }} className="slide-in absolute right-0 top-0 h-full max-w-full overflow-y-auto border-l border-line bg-card shadow-xl">
+      <div className="fade-in absolute inset-0 bg-vault/30 backdrop-blur-[2px]" onClick={onClose} />
+      <aside style={{ width }} className="slide-in absolute right-0 top-0 h-full max-w-full overflow-y-auto border-l border-line bg-card shadow-[0_0_60px_-10px_rgba(13,22,37,.35)]">
         <button onClick={onClose} className="absolute right-4 top-4 rounded-md p-1.5 text-muted hover:bg-black/5" aria-label="Close">
           <X size={18} />
         </button>
@@ -96,8 +96,8 @@ export function SectionTitle({ title, sub, right }: { title: string; sub?: strin
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
-        {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
+        <h1 className="display text-[34px] leading-tight">{title}</h1>
+        {sub && <p className="mt-1.5 max-w-[720px] text-[14.5px] text-muted">{sub}</p>}
       </div>
       {right}
     </div>
@@ -106,7 +106,7 @@ export function SectionTitle({ title, sub, right }: { title: string; sub?: strin
 
 export function Empty({ title, sub }: { title: string; sub?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-line bg-card/50 p-10 text-center">
+    <div className="rounded-xl border border-dashed border-[#d6dae1] bg-paper/60 p-10 text-center">
       <p className="font-medium">{title}</p>
       {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
     </div>

@@ -71,7 +71,7 @@ export default function Universe() {
     <div className="mx-auto max-w-[1280px]">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Coverage universe</h2>
+          <h2 className="display text-[34px] leading-tight">Coverage universe</h2>
           <p className="mt-0.5 text-sm text-muted">New York-headquartered public companies. Each is scored on a value clock (the business) and a price clock (the market).</p>
         </div>
         <DialLegend />
@@ -109,7 +109,7 @@ export default function Universe() {
           {rows.map((s) => <StockCard key={s.ticker} s={s} held={held.has(s.ticker)} onClick={() => setOpen(s.ticker)} />)}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-card">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-card elev">
           <table className="w-full min-w-[1080px] text-sm">
             <thead className="border-b border-line bg-paper/60 text-left text-xs text-muted">
               <tr>
