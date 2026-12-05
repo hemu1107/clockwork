@@ -37,7 +37,8 @@ export default function Overview() {
     <div className="stagger mx-auto max-w-[1200px] space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="display text-title">{greeting(mandate.data?.owner.split(" ")[0])}</h2>
+          {/* Greeting depends on the viewer's local hour, which the server cannot know. */}
+          <h2 className="display text-title" suppressHydrationWarning>{greeting(mandate.data?.owner.split(" ")[0])}</h2>
           <p className="mt-1 text-lead text-muted">
             {pending.length > 0
               ? <><b className="font-medium text-need">{pending.length} decision{pending.length > 1 ? "s" : ""}</b> waiting for your signature. Everything else is running inside your policy.</>

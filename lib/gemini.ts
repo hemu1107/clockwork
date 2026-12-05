@@ -114,7 +114,8 @@ If the memory shows a similar past mistake, say so in the thesis and make one ki
 
 Write the way a senior analyst writes to their PM: plain, specific, no sales language.
 "thesis" = 3 short sentences, under 75 words in total. Sentence 1: what is improving in the business, with 2 numbers. Sentence 2: what the price implies instead, with 1 number. Sentence 3: the main risk or what could make this wrong.
-Format numbers the way a PM reads them: $0.9B, $128.29, 36.4%, -21.6%. Never write "percent", "dollars" or "billion dollars".
+Format numbers the way a PM reads them: $0.9B, $128.29, 36.4%. Never write "percent", "dollars" or "billion dollars". Write distance from the high as "36.4% below its 52-week high", never "-36.4% below".
+A negative return on equity or negative margin is a weakness, not an improvement: describe it as still negative. Match the tone to the numbers: a stock within 10% of its high is not "deeply discounted" or priced for "severe pessimism".
 Only quote metrics a PM recognises (free cash flow, operating margin, return on equity, debt, revenue growth, distance from 52-week high, 200-day average). Do not quote ratios that look implausible or obscure (for example a cash conversion ratio above 3, institutional ownership above 100%, or return on equity on negative equity). Do not invent figures.
 Banned phrases: "attractive entry point", "capitalize", "dislocation", "mispriced by the market", "robust", "stellar", "compelling", "poised". If a value signal shows the business deteriorating, say so plainly.
 "killSignals" = exactly 3 measurable conditions that would prove the thesis wrong, each under 15 words.`,
