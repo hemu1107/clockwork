@@ -146,7 +146,7 @@ export async function scan(): Promise<ScanResult> {
     );
     const memo = await writeMemo(s, DEFAULT_SIZE_PCT, memory);
     const sources = (s.news || [])
-      .filter((n) => n.label !== "red_flag" && n.url.startsWith("http"))
+      .filter((n) => n.label !== "red_flag" && n.url.startsWith("http") && !/stock price, news|quote & history|stock quote/i.test(n.title))
       .sort((a, b) => Number(b.label === "catalyst") - Number(a.label === "catalyst"))
       .slice(0, 3)
       .map((n) => ({ title: n.title, url: n.url }));
